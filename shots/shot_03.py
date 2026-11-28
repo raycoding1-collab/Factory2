@@ -87,15 +87,15 @@ def build_shot(
         keyframe_object_loc(gantry_2, (0.20 + st2["gantry_x"] * 0.6, 0.0, g1_z0), fr)
         keyframe_object_rot(rotor_2, (0.0, 0.0, -st2["rotor_rad"]), fr)
 
-    # 100 mm macro camera at f/11 (razor-sharp depth of field across revolver nozzles & PCB pads!)
+    # 72 mm macro camera at f/11 framing BOTH the 20-nozzle revolver head AND gleaming PCB pads!
     create_motion_control_camera(
         scene,
         "Cam_Shot03",
-        pos_start=(xm - 0.34, -0.44, z_work + 0.19),
-        pos_end=(xm - 0.22, -0.34, z_work + 0.13),
-        target_start=(xm - 0.02, 0.0, z_work + 0.055),
-        target_end=(xm - 0.01, 0.0, z_work + 0.030),
-        lens_mm=float(shot["focal_mm"]),
+        pos_start=(xm - 0.34, -0.46, z_work + 0.16),
+        pos_end=(xm - 0.24, -0.38, z_work + 0.12),
+        target_start=(xm - 0.02, 0.0, z_work + 0.068),
+        target_end=(xm - 0.01, 0.0, z_work + 0.052),
+        lens_mm=72.0,
         fstop=float(shot["fstop"]),
         use_dof=True,
     )

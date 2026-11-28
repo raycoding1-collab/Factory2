@@ -360,10 +360,10 @@ def build_material_library() -> dict[str, bpy.types.Material]:
     mats["led_busy_cyan"] = _make_emissive_mat("led_busy_cyan", (0.15, 0.85, 1.00), 14.0)
     mats["laser_beam_cyan"] = _make_emissive_mat("laser_beam_cyan", (0.20, 0.85, 1.00), 22.0)
 
-    mats["hmi_dashboard"] = _make_image_screen_mat("hmi_dashboard", tex_paths["hmi_dashboard"], emission_strength=2.6, roughness=0.06)
-    mats["oled_test_pattern"] = _make_image_screen_mat("oled_test_pattern", tex_paths["oled_test_pattern"], emission_strength=3.2, roughness=0.04)
-    mats["oled_aging_ui"] = _make_image_screen_mat("oled_aging_ui", tex_paths["oled_aging_ui"], emission_strength=3.6, roughness=0.05)
-    mats["camera_af_chart"] = _make_image_screen_mat("camera_af_chart", tex_paths["camera_af_chart"], emission_strength=1.4, roughness=0.45)
+    mats["hmi_dashboard"] = _make_image_screen_mat("hmi_dashboard", tex_paths["hmi_dashboard"], emission_strength=2.2, roughness=0.06)
+    mats["oled_test_pattern"] = _make_image_screen_mat("oled_test_pattern", tex_paths["oled_test_pattern"], emission_strength=1.8, roughness=0.04)
+    mats["oled_aging_ui"] = _make_image_screen_mat("oled_aging_ui", tex_paths["oled_aging_ui"], emission_strength=1.9, roughness=0.05)
+    mats["camera_af_chart"] = _make_image_screen_mat("camera_af_chart", tex_paths["camera_af_chart"], emission_strength=1.1, roughness=0.45)
 
     # Dark unlit OLED glass
     m, nt, b = _new_pbr_mat("oled_off")

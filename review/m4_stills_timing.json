@@ -1,0 +1,47 @@
+{
+  "shot_01": {
+    "frame": 75,
+    "wall_s": 37.65,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot01_establishing.png"
+  },
+  "shot_02": {
+    "frame": 55,
+    "wall_s": 44.25,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot02_paste_spi.png"
+  },
+  "shot_03": {
+    "frame": 120,
+    "wall_s": 47.75,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot03_placement_8x.png"
+  },
+  "shot_04": {
+    "frame": 65,
+    "wall_s": 39.59,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot04_reflow_wetting.png"
+  },
+  "shot_05": {
+    "frame": 55,
+    "wall_s": 35.95,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot05_board_test.png"
+  },
+  "shot_07": {
+    "frame": 45,
+    "wall_s": 39.55,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot07_dome_aoi.png"
+  },
+  "shot_08": {
+    "frame": 60,
+    "wall_s": 47.36,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot08_final_test.png"
+  },
+  "shot_09": {
+    "frame": 60,
+    "wall_s": 54.16,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot09_aging_chamber.png"
+  },
+  "shot_10": {
+    "frame": 60,
+    "wall_s": 35.92,
+    "path": "/home/antigravity/raycoding1-collab/Factory2/review/m4_shot10_packaging_exit.png"
+  }
+}

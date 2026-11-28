@@ -36,9 +36,9 @@ def build_revolver_head(
 
     root = make_empty(name, location=location, collection=collection)
 
-    # Linear motor Z/X carriage block behind revolver
+    # Linear motor Z/X carriage block BEHIND revolver (+Y) so 20-nozzle drum is unobstructed from front!
     make_beveled_box(
-        f"{name}_carriage", (0.115, 0.130, 0.165), location=(0.0, -0.055, 0.095),
+        f"{name}_carriage", (0.105, 0.085, 0.145), location=(0.0, 0.072, 0.115),
         bevel=0.004, segments=2, material=mats["anodized_alu_dark"], collection=collection,
     ).parent = root
 
@@ -68,7 +68,7 @@ def build_revolver_head(
         barrel.parent = rotor
         tip = make_cylinder(
             f"{name}_noz_tip_{i}", radius=0.00075, depth=l_noz * 0.45, vertices=10, bevel=0.00015,
-            location=(nx, ny, -0.026), material=mats["gripper_black_anodized"], collection=collection,
+            location=(0.0, 0.0, -0.016), material=mats["gripper_black_anodized"], collection=collection,
         )
         tip.parent = barrel
         nozzles.append(barrel)
@@ -169,7 +169,7 @@ def build_placement_bank(
                 "Gantry1_Beam", (0.11, mD * 0.82, 0.095), location=(0.0, 0.0, 0.08),
                 bevel=0.004, segments=2, material=mats["anodized_alu_silver"], collection=col,
             ).parent = gantry_1
-            head_1 = build_revolver_head("RevolverHead_1", mats, col, location=(0.0, 0.0, -0.155))
+            head_1 = build_revolver_head("RevolverHead_1", mats, col, location=(0.0, 0.0, -0.205))
             head_1["root"].parent = gantry_1
 
             gantry_2 = make_empty("Placement_Gantry_2", location=(0.22, 0.0, z_work + 0.24), parent=mod_root, collection=col)
@@ -177,7 +177,7 @@ def build_placement_bank(
                 "Gantry2_Beam", (0.11, mD * 0.82, 0.095), location=(0.0, 0.0, 0.08),
                 bevel=0.004, segments=2, material=mats["anodized_alu_silver"], collection=col,
             ).parent = gantry_2
-            head_2 = build_revolver_head("RevolverHead_2", mats, col, location=(0.0, 0.05, -0.155))
+            head_2 = build_revolver_head("RevolverHead_2", mats, col, location=(0.0, 0.05, -0.205))
             head_2["root"].parent = gantry_2
 
             # High-intensity internal machine vision lights for macro motion blur clarity

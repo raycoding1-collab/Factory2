@@ -51,6 +51,10 @@ def build_packaging_and_exit(
     )
     exit_led.parent = gate
 
+    # Finished-goods runout conveyor past x=310.0 m to AGV palletizer (zero floating boxes!)
+    from build.conveyor import build_conveyor_span
+    build_conveyor_span("Exit_Runout_Conveyor", exit_x, exit_x + 4.5, mats, col)
+
     # Overhead spot illuminating the exit conveyor & AGV palletizer apron
     add_cell_vision_light("ExitGate_Spot", (exit_x - 1.2, 0.0, 2.35), energy=55.0, size=1.4, color=(0.82, 0.95, 1.0))
 

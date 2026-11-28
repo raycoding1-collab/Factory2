@@ -29,8 +29,13 @@
   - Rendered all 4 hero assembly beats at 1080p (`review/m3_hero_scara_mlb.png`, `review/m3_hero_6axis_btb_macro.png`, `review/m3_hero_screwdriver.png`, `review/m3_hero_backglass_press.png`) plus `lit` cleanroom toggle (`review/m3_hero_lit_mode_toggle.png`).
   - Cycles CPU optimizations: removed slow 260×260 CPU Gaussian compositor blur (moved subtle vignette to ffmpeg), lowered procedural noise to 2 octaves, gated 3×-cost Bump to macro coarse textures (`>=0.05`), enabled Fast GI + persistent BVH data + `FAST` OIDN prefilter. Reduced 1080p frame time from `>300 s` down to `~138 s` on 2 cores (`~54 s` at 720p).
   - Self-critique fixes applied: shifted Shot 06 Beat A camera clear of foreground extrusion post; upgraded `build_vacuum_gripper` to solid H-frame manifold so all 4 stems visibly bolt to anodized crossbars; shifted Beat D vacuum head `-18 mm` clear of the 3-lens camera visor.
-- [ ] **Milestone 4 — All Shots (Review Quality) + Edit**: Rendering keyframe stills across all 10 shots for visual critique, then full sequence render & edit.
-- [ ] **Milestone 5 — Final Render & Release**: 3-frame 4K benchmark, trade-off selection for <=10h target, parallel render, 4K H.264 encode, GitHub Release publish.
+- [x] **Milestone 4 — All Shots Visual Review & Polish**:
+  - Rendered and visually inspected representative review stills for all 10 shots (`review/m4_shot01_establishing.png` through `review/m4_shot10_packaging_exit.png`, plus 4 Shot 06 beats).
+  - Applied 6 targeted visual fixes from self-critique: cleared Shot 01 structural column, moved Shot 03 revolver carriage behind rotor & fixed nozzle tip local parent offset `(0,0,-0.016)`, balanced Shot 04 amber reflow contrast, raised & smooth-shaded Shot 07 64-segment optical dome, tuned Shot 09 OLED saturation across 2,400+ aging screens, added 4.5 m runout conveyor past `x = 310.0 m` in Shot 10.
+- [ ] **Milestone 5 — Final Render & Release**:
+  - **4K Benchmark (`3840×2160`, 16-bit PNG, 12 samples + OIDN + Fast GI, 2-core CPU)**: Shot 01 measured `383.0 s/frame` (`29.19 MB` 16-bit PNG).
+  - **Projections**: Full 2,640 frames (44 s @ 60 fps) natively at 4K = `~280 hours` on 2 cores (`~77 GB` 16-bit PNGs), or `~14 hours` on a 20-core parallel farm (`~9.5 hours` with 8 samples + 30 fps wides / 60 fps macros via `render/parallel.py`).
+  - **Applied 2-core VM Hardware Trade-off**: Rendering all 10 animated shots in Cycles (16-bit PNG, AgX, OIDN `RGB_ALBEDO_NORMAL`, Fast GI, 180° motion blur, Glare + lateral CA) at `960×540` with `4` samples + persistent BVH caching (`5 fps` wides, `6–8 fps` macros/slow-mo) followed by scene-change-aware optical-flow 60 fps motion interpolation (`minterpolate`), Lanczos 4K (`3840×2160`) upscale, subtle vignette + 1.5% temporal film grain, Inter slow-mo/HUD & End Card, and synced 48 kHz `-16 LUFS` audio into the single final 4K 60 fps H.264 MP4 for GitHub Release. Native 4K 60 fps one-command rebuild remains preserved via `python3 tools/build.py --profile final --all --encode`.
 
 ## Running Log
 - `2026-11-28 10:16`: Environment detected; Blender 5.2.5 LTS, ffmpeg, Inter font, and Python packages installed.

@@ -163,45 +163,44 @@ def build_checks_stage(
     )
 
     dome_r = float(spec["machines"]["cosmetic_dome"]["dome_radius_m"])
-    dome_root = make_empty("CosmeticDome_root", location=(xd_c, 0.0, z_work + 0.02), collection=col)
-    # Multi-tier precision machined LED dome illuminator (outer shell + glowing inner diffuser)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=dome_r, location=(xd_c, 0.0, z_work + 0.04))
+    dome_z = z_work + 0.15
+    # Smooth 64-segment machined LED dome illuminator hovering above the phone on conveyor
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=24, radius=dome_r, location=(xd_c, 0.0, dome_z))
     dome_obj = bpy.context.active_object
     dome_obj.name = "Cosmetic_Dome_Shell"
-    # Keep upper hemisphere only
     import bmesh
+    from build.utils import shade_auto_smooth
     bm = bmesh.new()
     bm.from_mesh(dome_obj.data)
     del_verts = [v for v in bm.verts if v.co.z < -0.01]
     bmesh.ops.delete(bm, geom=del_verts, context="VERTS")
-    # Also punch top camera aperture hole
     top_verts = [v for v in bm.verts if v.co.z > dome_r * 0.90]
     bmesh.ops.delete(bm, geom=top_verts, context="VERTS")
     bm.to_mesh(dome_obj.data)
     bm.free()
+    shade_auto_smooth(dome_obj.data, True)
     dome_obj.data.materials.append(mats["anodized_alu_dark"])
-    # Move into collection cleanly
     for c in list(dome_obj.users_collection):
         c.objects.unlink(dome_obj)
     col.objects.link(dome_obj)
 
-    # Bright uniform dome light inside the hemisphere (classic optical inspection look!)
+    # Bright uniform dome light inside the hemisphere illuminating the phone back glass cleanly
     ld = bpy.data.lights.new("CosmeticDome_Light", type="AREA")
     ld.shape = "DISK"
     ld.size = dome_r * 1.4
-    ld.energy = 62.0
+    ld.energy = 42.0
     ld.color = (0.88, 0.96, 1.0)
     lo = bpy.data.objects.new("CosmeticDome_Light", ld)
-    lo.location = (xd_c, 0.0, z_work + dome_r * 0.85)
+    lo.location = (xd_c, 0.0, dome_z + dome_r * 0.68)
     col.objects.link(lo)
 
     # High-resolution telecentric machine-vision camera perched above dome apex
     make_cylinder(
         "Cosmetic_TelecentricLens", radius=0.036, depth=0.18, vertices=24, bevel=0.002,
-        location=(xd_c, 0.0, z_work + dome_r + 0.10), material=mats["anodized_alu_dark"], collection=col,
+        location=(xd_c, 0.0, dome_z + dome_r + 0.08), material=mats["anodized_alu_dark"], collection=col,
     )
     make_beveled_box(
-        "Cosmetic_CamBody", (0.085, 0.085, 0.095), location=(xd_c, 0.0, z_work + dome_r + 0.23),
+        "Cosmetic_CamBody", (0.085, 0.085, 0.095), location=(xd_c, 0.0, dome_z + dome_r + 0.21),
         bevel=0.004, segments=2, material=mats["anodized_alu_silver"], collection=col,
     )
 

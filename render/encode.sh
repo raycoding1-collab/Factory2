@@ -55,8 +55,13 @@ for entry in "${SHOT_SPECS[@]}"; do
   shot_dur=$(python3 -c "from spec.loader import get_shot; print(get_shot(int('$sid'))['duration_s'])")
   in_fps=$(python3 -c "print(max(1, int(round($n_png / float($shot_dur)))))")
 
-  # Subtle station HUD + optional slow-motion label + subtle vignette + gentle 1.5% temporal film grain
-  vf="scale=${TARGET_W}:${TARGET_H}:flags=lanczos,fps=${TARGET_FPS}"
+  # Smooth 60 fps motion (optical-flow with scene-change detection if input < target fps),
+  # then crisp Lanczos 4K upscale + subtle vignette + 1.5% temporal film grain + Inter HUD
+  if [[ "$in_fps" -lt "$TARGET_FPS" ]]; then
+    vf="minterpolate=fps=${TARGET_FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,scale=${TARGET_W}:${TARGET_H}:flags=lanczos"
+  else
+    vf="scale=${TARGET_W}:${TARGET_H}:flags=lanczos,fps=${TARGET_FPS}"
+  fi
   vf="${vf},vignette=angle=PI/7,noise=alls=3:allf=t+u"
   vf="${vf},drawtext=fontfile=${FONT_SEMI}:text='${title}':x=64:y=h-th-54:fontsize=h/40:fontcolor=white@0.72"
   vf="${vf},drawtext=fontfile=${FONT_REG}:text='TAKT 6.0 s':x=w-tw-64:y=h-th-54:fontsize=h/42:fontcolor=0x7ad8f5@0.72"

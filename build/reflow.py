@@ -72,8 +72,8 @@ def build_reflow_oven(
                 material=mats["reflow_glow_amber"], collection=col,
             ).parent = root
 
-    # Warm amber area lights inside tunnel entrance & peak zone (the only warm accent in lights-out!)
-    for idx, (lx, energy) in enumerate([(-0.46 * L, 22.0), (0.0, 38.0), (0.28 * L, 45.0)]):
+    # Warm amber area lights inside tunnel entrance & peak zone (rich contrast, no blowout)
+    for idx, (lx, energy) in enumerate([(-0.46 * L, 9.0), (0.0, 15.0), (0.28 * L, 18.0)]):
         ld = bpy.data.lights.new(f"Reflow_WarmLight_{idx}", type="AREA")
         ld.shape = "RECTANGLE"
         ld.size = 0.85

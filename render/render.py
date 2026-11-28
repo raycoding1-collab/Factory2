@@ -36,6 +36,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--threads", type=int, default=None)
     p.add_argument("--fps", type=int, default=None)
     p.add_argument("--samples", type=int, default=None)
+    p.add_argument("--width", type=int, default=None)
+    p.add_argument("--height", type=int, default=None)
     p.add_argument("--out-dir", type=str, default=None)
     p.add_argument("--skip-existing", action="store_true")
     p.add_argument("--timing-json", type=str, default=None)
@@ -55,6 +57,10 @@ def main() -> None:
         fps_override=args.fps,
         samples_override=args.samples,
     )
+    if args.width is not None:
+        scene.render.resolution_x = int(args.width)
+    if args.height is not None:
+        scene.render.resolution_y = int(args.height)
     t_build = time.time() - t_build0
 
     if args.out_dir:

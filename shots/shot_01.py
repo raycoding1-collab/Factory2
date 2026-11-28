@@ -44,8 +44,8 @@ def build_shot(
     create_motion_control_camera(
         scene,
         "Cam_Shot01",
-        pos_start=(126.0, -7.2, 1.85),
-        pos_end=(130.5, -8.4, 4.35),
+        pos_start=(126.0, -4.6, 1.85),
+        pos_end=(130.5, -5.2, 4.35),
         target_start=(168.0, 4.2, 1.35),
         target_end=(178.0, 7.5, 1.15),
         lens_mm=float(shot["focal_mm"]),
