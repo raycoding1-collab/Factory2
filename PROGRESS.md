@@ -25,9 +25,12 @@
   - Per-frame BVH collision test (`tests/test_collisions.py`, `review/m2_collision_report.json`): `0` collisions across 60 checked frames.
   - Procedural 48 kHz stereo soundtrack (`audio/mix.py`) verified at `-16 LUFS`, zero clipping, `<1 frame` sync.
   - All 14 unit tests passing (`pytest tests/`).
-- [ ] **Milestone 3 — Lookdev**: 4 hero assembly cell review stills (`Shot 06` Beats A–D) + `lit` toggle test + self-critique.
-- [ ] **Milestone 4 — All Shots (Review Quality) + Edit**: Keyframe review stills across all 10 shots + review edit verification.
-- [ ] **Milestone 5 — Final Render & Release**: 3-frame benchmark, trade-off calculation for <=10h wall-clock target, parallel render, 4K H.264 encode, GitHub Release publish.
+- [x] **Milestone 3 — Lookdev (Hero Assembly Cell)**:
+  - Rendered all 4 hero assembly beats at 1080p (`review/m3_hero_scara_mlb.png`, `review/m3_hero_6axis_btb_macro.png`, `review/m3_hero_screwdriver.png`, `review/m3_hero_backglass_press.png`) plus `lit` cleanroom toggle (`review/m3_hero_lit_mode_toggle.png`).
+  - Cycles CPU optimizations: removed slow 260×260 CPU Gaussian compositor blur (moved subtle vignette to ffmpeg), lowered procedural noise to 2 octaves, gated 3×-cost Bump to macro coarse textures (`>=0.05`), enabled Fast GI + persistent BVH data + `FAST` OIDN prefilter. Reduced 1080p frame time from `>300 s` down to `~138 s` on 2 cores (`~54 s` at 720p).
+  - Self-critique fixes applied: shifted Shot 06 Beat A camera clear of foreground extrusion post; upgraded `build_vacuum_gripper` to solid H-frame manifold so all 4 stems visibly bolt to anodized crossbars; shifted Beat D vacuum head `-18 mm` clear of the 3-lens camera visor.
+- [ ] **Milestone 4 — All Shots (Review Quality) + Edit**: Rendering keyframe stills across all 10 shots for visual critique, then full sequence render & edit.
+- [ ] **Milestone 5 — Final Render & Release**: 3-frame 4K benchmark, trade-off selection for <=10h target, parallel render, 4K H.264 encode, GitHub Release publish.
 
 ## Running Log
 - `2026-11-28 10:16`: Environment detected; Blender 5.2.5 LTS, ffmpeg, Inter font, and Python packages installed.

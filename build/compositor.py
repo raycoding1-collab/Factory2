@@ -26,18 +26,18 @@ def setup_compositor(scene: bpy.types.Scene) -> bpy.types.NodeTree:
     if "Type" in glare.inputs:
         glare.inputs["Type"].default_value = "Fog Glow"
     if "Quality" in glare.inputs:
-        glare.inputs["Quality"].default_value = "High"
+        glare.inputs["Quality"].default_value = "Low"
     if "Threshold" in glare.inputs:
         glare.inputs["Threshold"].default_value = float(comp_cfg["glare_threshold"])
     if "Strength" in glare.inputs:
         glare.inputs["Strength"].default_value = 0.22
     if "Size" in glare.inputs:
-        glare.inputs["Size"].default_value = 0.72
+        glare.inputs["Size"].default_value = 0.70
     tree.links.new(rl.outputs["Image"], glare.inputs["Image"])
 
     # 2. Very subtle lateral chromatic aberration at frame edges
     lens = tree.nodes.new("CompositorNodeLensdist")
-    lens.location = (0, 0)
+    lens.location = (40, 0)
     if "Distortion" in lens.inputs:
         lens.inputs["Distortion"].default_value = 0.0
     if "Dispersion" in lens.inputs:
@@ -46,46 +46,8 @@ def setup_compositor(scene: bpy.types.Scene) -> bpy.types.NodeTree:
         lens.inputs["Fit"].default_value = True
     tree.links.new(glare.outputs["Image"], lens.inputs["Image"])
 
-    # 3. Subtle optical vignette (radial falloff at corners)
-    ell = tree.nodes.new("CompositorNodeEllipseMask")
-    ell.location = (-300, -320)
-    if "Size" in ell.inputs:
-        ell.inputs["Size"].default_value = (0.88, 0.88)
-    elif hasattr(ell, "width"):
-        ell.width = 0.88
-        ell.height = 0.88
-
-    blur = tree.nodes.new("CompositorNodeBlur")
-    blur.location = (-80, -320)
-    if "Type" in blur.inputs:
-        blur.inputs["Type"].default_value = "Gaussian"
-    elif hasattr(blur, "filter_type"):
-        blur.filter_type = "GAUSS"
-    if "Size" in blur.inputs:
-        blur.inputs["Size"].default_value = (260.0, 260.0)
-    elif hasattr(blur, "size_x"):
-        blur.size_x = 260
-        blur.size_y = 260
-    tree.links.new(ell.outputs["Mask"], blur.inputs["Image"])
-
-    # Mix original with darkened edges using blurred ellipse mask
-    vig_strength = float(comp_cfg["vignette_strength"])
-    map_vig = tree.nodes.new("ShaderNodeMapRange")
-    map_vig.location = (120, -320)
-    map_vig.inputs["To Min"].default_value = 1.0 - vig_strength
-    map_vig.inputs["To Max"].default_value = 1.0
-    tree.links.new(blur.outputs["Image"], map_vig.inputs["Value"])
-
-    mix_vig = tree.nodes.new("ShaderNodeMix")
-    mix_vig.data_type = "RGBA"
-    mix_vig.blend_type = "MULTIPLY"
-    mix_vig.location = (320, 0)
-    mix_vig.inputs["Factor"].default_value = 1.0
-    tree.links.new(lens.outputs["Image"], mix_vig.inputs["A"])
-    tree.links.new(map_vig.outputs["Result"], mix_vig.inputs["B"])
-
     out = tree.nodes.new("NodeGroupOutput")
-    out.location = (580, 0)
-    tree.links.new(mix_vig.outputs["Result"], out.inputs["Image"])
+    out.location = (380, 0)
+    tree.links.new(lens.outputs["Image"], out.inputs["Image"])
 
     return tree

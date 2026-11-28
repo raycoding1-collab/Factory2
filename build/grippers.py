@@ -31,27 +31,28 @@ def build_vacuum_gripper(
     )
     collar.parent = root
 
-    # Machined cross-beam manifold
-    beam_x = make_beveled_box(
-        f"{name}_beam_x",
-        (span_x + 0.018, 0.016, 0.012),
+    # Machined H-frame manifold (central X spine + two Y end-bars directly above all 4 stems!)
+    spine = make_beveled_box(
+        f"{name}_spine_x",
+        (span_x + 0.016, 0.018, 0.012),
         location=(0.0, 0.0, -0.024),
         bevel=0.0015,
         segments=2,
         material=mats["gripper_black_anodized"],
         collection=collection,
     )
-    beam_x.parent = root
-    beam_y = make_beveled_box(
-        f"{name}_beam_y",
-        (0.016, span_y + 0.018, 0.012),
-        location=(0.0, 0.0, -0.024),
-        bevel=0.0015,
-        segments=2,
-        material=mats["gripper_black_anodized"],
-        collection=collection,
-    )
-    beam_y.parent = root
+    spine.parent = root
+    for side_tag, bx in [("L", -0.5 * span_x), ("R", 0.5 * span_x)]:
+        bar = make_beveled_box(
+            f"{name}_bar_y_{side_tag}",
+            (0.016, span_y + 0.016, 0.012),
+            location=(bx, 0.0, -0.024),
+            bevel=0.0015,
+            segments=2,
+            material=mats["gripper_black_anodized"],
+            collection=collection,
+        )
+        bar.parent = root
 
     # 4 spring-loaded vacuum cup stems + compressible silicone cups
     cups = []

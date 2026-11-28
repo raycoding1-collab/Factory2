@@ -1,0 +1,25 @@
+{
+  "shot": 6,
+  "profile": "review",
+  "build_seconds": 3.096,
+  "rendered_count": 3,
+  "skipped_count": 0,
+  "avg_seconds_per_frame": 138.582,
+  "frames": [
+    {
+      "frame": 82,
+      "seconds": 143.465,
+      "path": "review/m3_tmp/frame_00082.png"
+    },
+    {
+      "frame": 142,
+      "seconds": 148.945,
+      "path": "review/m3_tmp/frame_00142.png"
+    },
+    {
+      "frame": 226,
+      "seconds": 123.336,
+      "path": "review/m3_tmp/frame_00226.png"
+    }
+  ]
+}

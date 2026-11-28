@@ -55,9 +55,9 @@ for entry in "${SHOT_SPECS[@]}"; do
   shot_dur=$(python3 -c "from spec.loader import get_shot; print(get_shot(int('$sid'))['duration_s'])")
   in_fps=$(python3 -c "print(max(1, int(round($n_png / float($shot_dur)))))")
 
-  # Subtle station HUD + optional slow-motion label + gentle 1.5% temporal film grain
+  # Subtle station HUD + optional slow-motion label + subtle vignette + gentle 1.5% temporal film grain
   vf="scale=${TARGET_W}:${TARGET_H}:flags=lanczos,fps=${TARGET_FPS}"
-  vf="${vf},noise=alls=3:allf=t+u"
+  vf="${vf},vignette=angle=PI/7,noise=alls=3:allf=t+u"
   vf="${vf},drawtext=fontfile=${FONT_SEMI}:text='${title}':x=64:y=h-th-54:fontsize=h/40:fontcolor=white@0.72"
   vf="${vf},drawtext=fontfile=${FONT_REG}:text='TAKT 6.0 s':x=w-tw-64:y=h-th-54:fontsize=h/42:fontcolor=0x7ad8f5@0.72"
   if [[ -n "$extra_dt" ]]; then

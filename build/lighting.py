@@ -23,20 +23,25 @@ def configure_render_engine(
     scene.cycles.device = "CPU"
     scene.cycles.samples = int(prof["samples"])
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = float(prof["adaptive_threshold"])
+    scene.cycles.adaptive_threshold = max(0.05, float(prof["adaptive_threshold"]))
+    scene.cycles.adaptive_min_samples = 4
     scene.cycles.use_denoising = bool(prof["use_denoising"])
     scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    scene.cycles.denoising_prefilter = "ACCURATE"
-    scene.cycles.max_bounces = int(prof["max_bounces"])
-    scene.cycles.diffuse_bounces = min(3, int(prof["max_bounces"]))
-    scene.cycles.glossy_bounces = min(4, int(prof["max_bounces"]))
-    scene.cycles.transmission_bounces = min(6, int(prof["max_bounces"]))
-    scene.cycles.transparent_max_bounces = 6
+    scene.cycles.denoising_prefilter = "FAST"
+    scene.cycles.use_fast_gi = True
+    scene.cycles.ao_bounces = 1
+    scene.cycles.ao_bounces_render = 1
+    scene.cycles.max_bounces = 2
+    scene.cycles.diffuse_bounces = 1
+    scene.cycles.glossy_bounces = 1
+    scene.cycles.transmission_bounces = 2
+    scene.cycles.transparent_max_bounces = 3
     scene.cycles.volume_bounces = 0
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
-    scene.cycles.sample_clamp_direct = 15.0
-    scene.cycles.sample_clamp_indirect = 8.0
+    scene.cycles.sample_clamp_direct = 12.0
+    scene.cycles.sample_clamp_indirect = 5.0
+    scene.render.use_persistent_data = True
 
     if threads is not None and threads > 0:
         scene.render.threads_mode = "FIXED"

@@ -135,8 +135,8 @@ def build_shot(
     )
     disp = build_adhesive_dispenser("HeroD_Dispenser", mats, col)
     back_glass = build_back_glass("HeroD_BackGlass", mats, col, location=(xD, 0.0, z_phone + 0.095))
-    vac_d = build_vacuum_gripper("HeroD_BackVac", mats, col, span_x=0.088, span_y=0.042)
-    vac_d["root"].location = (xD, 0.0, z_phone + 0.165)
+    vac_d = build_vacuum_gripper("HeroD_BackVac", mats, col, span_x=0.064, span_y=0.040)
+    vac_d["root"].location = (xD - 0.018, 0.0, z_phone + 0.165)
     add_cell_vision_light("HeroD_Key", (xD - 0.15, -0.36, z_work + 0.46), energy=45.0, size=0.55, color=(0.82, 0.95, 1.0))
 
     # =========================================================================
@@ -209,7 +209,7 @@ def build_shot(
             dx, dy = eval_perimeter_dispense(td)
             keyframe_object_loc(disp, (xD + dx, dy, z_phone + 0.0075), fr)
             keyframe_object_loc(back_glass, (xD, 0.14, z_phone + 0.095), fr)
-            keyframe_object_loc(vac_d["root"], (xD, 0.14, z_phone + 0.165), fr)
+            keyframe_object_loc(vac_d["root"], (xD - 0.018, 0.14, z_phone + 0.165), fr)
         else:
             # Dispenser retracts out of the way; vacuum head brings glass back cover down & presses!
             keyframe_object_loc(disp, (xD - 0.18, -0.14, z_phone + 0.12), fr)
@@ -220,7 +220,7 @@ def build_shot(
             keyframe_object_loc(back_glass, (xD, y_bg, z_bg), fr)
             # Silicone vacuum cup compression on final press (u > 0.95)
             press_comp = -0.0008 if u >= 0.95 else 0.0
-            keyframe_object_loc(vac_d["root"], (xD, y_bg, z_bg + 0.068 + press_comp), fr)
+            keyframe_object_loc(vac_d["root"], (xD - 0.018, y_bg, z_bg + 0.068 + press_comp), fr)
 
     # =========================================================================
     # MULTI-BEAT MOTION-CONTROL CAMERA (CLEAN CUTS BETWEEN WIDE & MACRO!)
@@ -245,8 +245,8 @@ def build_shot(
     # Define 4 cinematic camera beats matching the exact assembly actions
     beats = [
         # (t0, t1, lens, fstop, p0, p1, tgt0, tgt1)
-        (0.0, 1.8, 45.0, 5.6,
-         (xA - 0.62, -0.92, z_work + 0.42), (xA - 0.44, -0.78, z_work + 0.34),
+        (0.0, 1.8, 42.0, 5.6,
+         (xA - 0.34, -0.76, z_work + 0.36), (xA - 0.22, -0.66, z_work + 0.30),
          (xA + 0.04, 0.06, z_work + 0.12), (xA + 0.02, 0.02, z_work + 0.06)),
         (1.8, 4.2, 95.0, 11.0,
          (xB - 0.26, -0.34, z_work + 0.16), (xB - 0.20, -0.28, z_work + 0.12),

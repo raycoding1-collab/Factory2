@@ -52,8 +52,8 @@ def _add_micro_variation(
     noise = nt.nodes.new("ShaderNodeTexNoise")
     noise.location = (-380, -120)
     noise.inputs["Scale"].default_value = noise_scale
-    noise.inputs["Detail"].default_value = 8.0
-    noise.inputs["Roughness"].default_value = 0.6
+    noise.inputs["Detail"].default_value = 2.0
+    noise.inputs["Roughness"].default_value = 0.55
     nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
 
     # Per-instance subtle variation
@@ -82,7 +82,8 @@ def _add_micro_variation(
     nt.links.new(noise.outputs["Fac"], rmap.inputs["Value"])
     nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
 
-    if bump_strength > 0.0:
+    # Only evaluate 3x-cost Bump finite differences on macro coarse textures (solder paste, foam)
+    if bump_strength >= 0.05:
         bump = nt.nodes.new("ShaderNodeBump")
         bump.location = (-20, -240)
         bump.inputs["Strength"].default_value = bump_strength
