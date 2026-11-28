@@ -28,7 +28,7 @@ SHOT_SPECS=(
   "03|60|STAGE 01 · 96,000 CPH PLACEMENT|drawtext=fontfile=${FONT_SEMI}:text='8x SLOW MOTION':x=w-tw-64:y=64:fontsize=h/28:fontcolor=white@0.88:enable='gte(t,2.5)'"
   "04|60|STAGE 01 · SAC305 REFLOW & AOI|drawtext=fontfile=${FONT_SEMI}:text='4x SLOW MOTION':x=w-tw-64:y=64:fontsize=h/28:fontcolor=white@0.88"
   "05|30|STAGE 02 · 40-SLOT BOARD TEST|"
-  "06|60|STAGE 04 · HERO ROBOTIC ASSEMBLY|drawtext=fontfile=${FONT_SEMI}:text='4x SLOW MOTION · <=10 N FORCE CTRL':x=w-tw-64:y=64:fontsize=h/28:fontcolor=white@0.88:enable='between(t,1.8,4.2)'"
+  "06|60|STAGE 04 · HERO ROBOTIC ASSEMBLY|drawtext=fontfile=${FONT_SEMI}:text='4x SLOW MOTION · ≤10 N FORCE CTRL':x=w-tw-64:y=64:fontsize=h/28:fontcolor=white@0.88:enable='between(t,1.8,4.2)'"
   "07|30|STAGE 05 · IP68 LEAK & DOME AOI|"
   "08|30|STAGE 06 · 49-STATION FINAL TEST|"
   "09|30|STAGE 07 · 2,460-UNIT AGING CHAMBER|"
@@ -58,7 +58,7 @@ for entry in "${SHOT_SPECS[@]}"; do
   # Smooth 60 fps motion (optical-flow with scene-change detection if input < target fps),
   # then crisp Lanczos 4K upscale + subtle vignette + 1.5% temporal film grain + Inter HUD
   if [[ "$in_fps" -lt "$TARGET_FPS" ]]; then
-    vf="minterpolate=fps=${TARGET_FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,scale=${TARGET_W}:${TARGET_H}:flags=lanczos"
+    vf="minterpolate=fps=${TARGET_FPS}:mi_mode=mci:mc_mode=obmc:me_mode=bidir:vsbmc=1:scd=fdiff,scale=${TARGET_W}:${TARGET_H}:flags=lanczos"
   else
     vf="scale=${TARGET_W}:${TARGET_H}:flags=lanczos,fps=${TARGET_FPS}"
   fi
@@ -78,11 +78,16 @@ for entry in "${SHOT_SPECS[@]}"; do
   fi
 
   clip="tmp/clips/shot_${sid}.mp4"
+  if [[ -f "$clip" ]] && ffprobe -v error "$clip" >/dev/null 2>&1; then
+    echo "file '${REPO_ROOT}/${clip}'" >> "$CONCAT_LIST"
+    echo "[encode] shot ${sid} already encoded — skipped"
+    continue
+  fi
   ffmpeg -y -hide_banner -loglevel error \
     -framerate "${in_fps}" -i "${sdir}/frame_%05d.png" \
-    -vf "${vf}" -t "${shot_dur}" \
-    -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p \
-    "$clip"
+    -vf "${vf}" -t "${shot_dur}" -r "${TARGET_FPS}" \
+    -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -video_track_timescale 60000 \
+    "${clip}.part.mp4" && mv "${clip}.part.mp4" "$clip"
   echo "file '${REPO_ROOT}/${clip}'" >> "$CONCAT_LIST"
   echo "[encode] shot ${sid} (${n_png} frames @ ${in_fps} fps -> ${TARGET_W}x${TARGET_H}@${TARGET_FPS}fps) OK"
 done
@@ -99,16 +104,16 @@ drawtext=fontfile=${FONT_REG}:text='PHONES PER HOUR':x=(w*0.50)-tw/2:y=(h*0.54)-
 drawtext=fontfile=${FONT_SEMI}:text='6.0 s':x=(w*0.76)-tw/2:y=(h*0.44)-th/2:fontsize=h/11:fontcolor=white,\
 drawtext=fontfile=${FONT_REG}:text='ONE PHONE EVERY 6 SECONDS':x=(w*0.76)-tw/2:y=(h*0.54)-th/2:fontsize=h/42:fontcolor=white@0.68,\
 fade=t=in:st=0:d=0.45,fade=t=out:st=1.45:d=0.55" \
-  -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p \
+  -r "${TARGET_FPS}" -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -video_track_timescale 60000 \
   "$END_CLIP"
 echo "file '${REPO_ROOT}/${END_CLIP}'" >> "$CONCAT_LIST"
 
-# Concatenate video clips & mux with 48 kHz stereo -16 LUFS procedural soundtrack
+# Single-generation lossless video concat & mux with 48 kHz stereo -16 LUFS procedural soundtrack
 ffmpeg -y -hide_banner -loglevel error \
   -f concat -safe 0 -i "$CONCAT_LIST" \
   -i "$AUDIO_WAV" \
   -map 0:v:0 -map 1:a:0 \
-  -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart \
+  -c:v copy -movflags +faststart \
   -c:a aac -b:a 256k -ar 48000 -ac 2 \
   -shortest \
   "$OUT_MP4"

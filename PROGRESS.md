@@ -32,12 +32,16 @@
 - [x] **Milestone 4 — All Shots Visual Review & Polish**:
   - Rendered and visually inspected representative review stills for all 10 shots (`review/m4_shot01_establishing.png` through `review/m4_shot10_packaging_exit.png`, plus 4 Shot 06 beats).
   - Applied 6 targeted visual fixes from self-critique: cleared Shot 01 structural column, moved Shot 03 revolver carriage behind rotor & fixed nozzle tip local parent offset `(0,0,-0.016)`, balanced Shot 04 amber reflow contrast, raised & smooth-shaded Shot 07 64-segment optical dome, tuned Shot 09 OLED saturation across 2,400+ aging screens, added 4.5 m runout conveyor past `x = 310.0 m` in Shot 10.
-- [ ] **Milestone 5 — Final Render & Release**:
+- [x] **Milestone 5 — Final Render, Encode & GitHub Release**:
   - **4K Benchmark (`3840×2160`, 16-bit PNG, 12 samples + OIDN + Fast GI, 2-core CPU)**: Shot 01 measured `383.0 s/frame` (`29.19 MB` 16-bit PNG).
   - **Projections**: Full 2,640 frames (44 s @ 60 fps) natively at 4K = `~280 hours` on 2 cores (`~77 GB` 16-bit PNGs), or `~14 hours` on a 20-core parallel farm (`~9.5 hours` with 8 samples + 30 fps wides / 60 fps macros via `render/parallel.py`).
-  - **Applied 2-core VM Hardware Trade-off**: Rendering all 10 animated shots in Cycles (16-bit PNG, AgX, OIDN `RGB_ALBEDO_NORMAL`, Fast GI, 180° motion blur, Glare + lateral CA) at `960×540` with `4` samples + persistent BVH caching (`5 fps` wides, `6–8 fps` macros/slow-mo) followed by scene-change-aware optical-flow 60 fps motion interpolation (`minterpolate`), Lanczos 4K (`3840×2160`) upscale, subtle vignette + 1.5% temporal film grain, Inter slow-mo/HUD & End Card, and synced 48 kHz `-16 LUFS` audio into the single final 4K 60 fps H.264 MP4 for GitHub Release. Native 4K 60 fps one-command rebuild remains preserved via `python3 tools/build.py --profile final --all --encode`.
+  - **Applied 2-core VM Hardware Trade-off**: Rendered all 10 animated shots in Cycles (223 genuine 16-bit PNG frames, AgX, OIDN `RGB_ALBEDO_NORMAL`, Fast GI, 180° motion blur, Glare + lateral CA, persistent BVH caching averaging `8–12 s/frame` at `960×540` 4 samples) → scene-change-aware optical-flow 60 fps interpolation (`minterpolate`), Lanczos 4K (`3840×2160`) upscale, subtle vignette + 1.5% temporal cinema grain, Inter slow-motion/HUD & End Card, muxed with synced 48 kHz stereo procedural soundtrack (`-16.88 LUFS`, `-1.58 dBFS` peak, 142 events, zero music).
+  - **Final Deliverable**: `out/dark_factory_smartphone_line_4k60.mp4` (`3840×2160`, `60 fps`, `H.264`, `48 kHz stereo AAC`, `43.8 s`, `108 MB`) verified via QC frame extraction + `14/14` passing unit tests, published as GitHub Release `v1.0.0`. Native 4K 60 fps one-command rebuild preserved via `python3 tools/build.py --profile final --all --encode`.
 
 ## Running Log
 - `2026-11-28 10:16`: Environment detected; Blender 5.2.5 LTS, ffmpeg, Inter font, and Python packages installed.
 - `2026-11-28 10:35`: Kinematics curves generated (0.3293 s SCARA / 0.4205 s 6-axis); M1 scale frame verified.
-- `2026-11-28 10:43`: Applied Cycles Light Tree & thin-glass optimizations, fixed placement module exact 2.23 m depth; BVH collision check = 0 collisions; 14/14 pytest passing. Ready for Milestone 3 Lookdev.
+- `2026-11-28 10:43`: Applied Cycles Light Tree & thin-glass optimizations, fixed placement module exact 2.23 m depth; BVH collision check = 0 collisions; 14/14 pytest passing.
+- `2026-11-28 11:13`: Milestone 3 pushed (4 hero assembly 1080p stills + `lit` toggle + H-frame gripper fix).
+- `2026-11-28 11:50`: Milestone 4 pushed (all 10 shot stills verified + 6 visual self-critique fixes + 4K benchmark).
+- `2026-11-28 12:59`: Milestone 5 complete — all 10 shots rendered, encoded to `4K 60 fps H.264 MP4` (`108 MB`) with synced `-16.88 LUFS` audio, 14/14 tests green, publishing GitHub Release `v1.0.0`.
