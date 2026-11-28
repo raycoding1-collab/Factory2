@@ -1,0 +1,22 @@
+{
+  "phone_dims_m": [
+    0.1511,
+    0.0718,
+    0.00806
+  ],
+  "six_axis_base_m": [
+    0.16,
+    0.16
+  ],
+  "placement_mod_dims_m": [
+    1.0,
+    2.23,
+    1.45
+  ],
+  "line_dims": {
+    "x_start_m": 0.0,
+    "x_end_m": 310.0,
+    "length_m": 310.0,
+    "conveyor_top_z_m": 0.9
+  }
+}

@@ -1,0 +1,548 @@
+# Single Source of Truth for the Dark Factory Smartphone Production Line
+# All linear dimensions in metres (1 Blender unit = 1.0 m), angles in degrees,
+# masses in kg, forces in N, times in seconds, temperatures in Celsius.
+
+project:
+  name: "dark-factory-smartphone-line"
+  blender_preferred: "5.2"
+  units: "METRIC"
+  scale_length: 1.0
+  lighting_mode: "lights_out"   # lights_out | lit
+  branding: "unbranded"
+  seed: 20261128
+
+factory:
+  total_area_m2: 81000.0
+  parallel_lines_count: 11
+  hero_line_index: 5            # center-ish line (0..10), flanked by 5 lines on each side
+  line_length_m: 310.0
+  conventional_line_length_m: 600.0
+  takt_s: 6.0                   # Heartbeat: 1 finished phone every 6.0 s
+  throughput_uph: 600           # 3600 / 6.0
+  automation_rate_pct: 81.0
+  in_house_equipment_pct: 96.8
+  in_house_software_pct: 100.0
+  process_steps_count: 200
+  test_stations_count: 49
+  board_tester_slots: 40
+  aging_chamber_capacity: 2460  # >2,400 per chamber (2 chambers = 4,920+ active)
+  hall:
+    bay_width_m: 12.0           # center-to-center spacing between parallel lines
+    ceiling_height_m: 7.2       # clear height to HEPA cleanroom plenum
+    length_m: 336.0             # 310 m line + 13 m logistics apron at each end
+    x_start_m: -12.0
+    x_end_m: 324.0
+    column_pitch_x_m: 12.0
+    column_size_m: 0.45
+    conveyor_height_m: 0.90     # working height of pallet/PCB transport plane
+    agv_lane_offset_y_m: 3.4    # AGV aisle offset from line centerline
+    agv_lane_width_m: 1.8
+    overhead_tray_z_m: 5.4
+    duct_z_m: 6.1
+    hepa_panel_size_m: 1.2
+
+conveyor:
+  working_height_m: 0.90
+  rail_width_m: 0.24            # dual-belt precision pallet/PCB rail width
+  rail_beam_h_m: 0.065
+  rail_beam_w_m: 0.032
+  belt_thickness_m: 0.004
+  pallet_length_m: 0.210        # ESD fixture carrier pallet (holds 1 phone or panel)
+  pallet_width_m: 0.140
+  pallet_height_m: 0.016
+  pitch_m: 1.20                 # nominal spacing between stations/carriers
+  nominal_speed_mps: 0.35
+  max_accel_mps2: 1.8
+  max_jerk_mps3: 18.0
+
+# Unbranded 6.3-inch flagship-class smartphone (original design, exact envelope)
+phone:
+  length_m: 0.1511              # 151.1 mm
+  width_m: 0.0718               # 71.8 mm
+  thickness_m: 0.00806          # 8.06 mm
+  mass_kg: 0.191                # 191 g
+  corner_radius_m: 0.0092
+  frame_wall_m: 0.0018
+  frame_thickness_m: 0.0064     # anodized aluminum midframe band
+  display:
+    diagonal_in: 6.3
+    width_m: 0.0686             # ~95.3% screen-to-body ratio
+    length_m: 0.1476
+    thickness_m: 0.0012
+    bezel_m: 0.0016
+    resolution: [1220, 2656]
+  back_glass:
+    thickness_m: 0.00086
+    camera_island:              # Original unbranded horizontal pill + visor design
+      width_m: 0.056
+      height_m: 0.024
+      protrusion_m: 0.0024
+      corner_radius_m: 0.0065
+      offset_from_top_m: 0.020
+      lens_count: 3
+      lens_outer_r_m: 0.0058
+      lens_spacing_m: 0.0155
+  battery:
+    length_m: 0.078
+    width_m: 0.056
+    thickness_m: 0.0044
+    pull_tab_width_m: 0.008
+    pull_tab_length_m: 0.014
+  mainboard:
+    length_m: 0.058             # L-shaped flagship MLB bounding envelope
+    width_m: 0.060
+    thickness_m: 0.00085
+    panel_cols: 2               # 2x2 panelized PCB in SMT (4 boards per panel)
+    panel_rows: 2
+    panel_length_m: 0.145
+    panel_width_m: 0.140
+    panel_rail_m: 0.008
+    soc_size_m: [0.014, 0.014, 0.0011]
+    shield_can_height_m: 0.0013
+    passive_0402_m: [0.0010, 0.0005, 0.00035]   # 1005 metric / 0402 imp
+    passive_0201_m: [0.00025, 0.000125, 0.000125] # 0201 metric (spec!)
+    solder_paste_thickness_m: 0.00010
+  connectors:
+    btb_pitch_m: 0.00035        # 0.35 mm pitch class
+    btb_length_m: 0.0095
+    btb_width_m: 0.0024
+    btb_height_m: 0.00075
+    fpc_width_m: 0.0075
+    fpc_thickness_m: 0.00018
+    max_buckling_force_n: 10.0  # <= 10 N force-controlled insertion
+  fasteners:
+    screw_diameter_m: 0.0013    # M1.2-M1.4 class
+    screw_head_d_m: 0.0024
+    screw_length_m: 0.0032
+    screw_count: 8
+  reinforcement:
+    steel_plate_m: [0.036, 0.022, 0.00025]
+    foam_pad_m: [0.014, 0.008, 0.0006]
+    shock_pad_m: [0.018, 0.005, 0.0005]
+  retail_box:
+    length_m: 0.180             # 180 x 90 x 45 mm (no charger)
+    width_m: 0.090
+    height_m: 0.045
+
+# Seven production stages along X in [0.0, 310.0] m
+stages:
+  - id: 1
+    name: "SMT"
+    x_start_m: 0.0
+    x_end_m: 64.0
+    sub_stations:
+      - { name: "pcb_loader", x_start_m: 0.0, x_end_m: 4.0 }
+      - { name: "solder_printer", x_start_m: 4.0, x_end_m: 6.2 }
+      - { name: "spi_3d", x_start_m: 6.2, x_end_m: 8.0 }
+      - { name: "smt_buffer_1", x_start_m: 8.0, x_end_m: 10.0 }
+      - { name: "placement_bank", x_start_m: 10.0, x_end_m: 24.0, module_count: 12 }
+      - { name: "smt_buffer_2", x_start_m: 24.0, x_end_m: 26.0 }
+      - { name: "reflow_oven", x_start_m: 26.0, x_end_m: 32.5 }
+      - { name: "aoi_3d", x_start_m: 32.5, x_end_m: 36.0 }
+      - { name: "xray_bga", x_start_m: 36.0, x_end_m: 39.0 }
+      - { name: "side_b_smt_reflow", x_start_m: 39.0, x_end_m: 58.0 }
+      - { name: "laser_depanel", x_start_m: 58.0, x_end_m: 64.0 }
+  - id: 2
+    name: "Board Test"
+    x_start_m: 64.0
+    x_end_m: 96.0
+    sub_stations:
+      - { name: "board_test_rack_1", x_start_m: 64.0, x_end_m: 72.0, slots: 40 }
+      - { name: "board_test_rack_2", x_start_m: 72.0, x_end_m: 80.0, slots: 40 }
+      - { name: "board_test_rack_3", x_start_m: 80.0, x_end_m: 88.0, slots: 40 }
+      - { name: "board_test_rack_4", x_start_m: 88.0, x_end_m: 96.0, slots: 40 }
+  - id: 3
+    name: "Reinforcement"
+    x_start_m: 96.0
+    x_end_m: 122.0
+    sub_stations:
+      - { name: "foam_gasket_cells", x_start_m: 96.0, x_end_m: 104.0 }
+      - { name: "steel_plate_cells", x_start_m: 104.0, x_end_m: 113.0 }
+      - { name: "shock_pad_cells", x_start_m: 113.0, x_end_m: 122.0 }
+  - id: 4
+    name: "Assembly and Back Cover"
+    x_start_m: 122.0
+    x_end_m: 176.0
+    sub_stations:
+      - { name: "midframe_load", x_start_m: 122.0, x_end_m: 128.0 }
+      - { name: "hero_mainboard_insert", x_start_m: 128.0, x_end_m: 132.0 }
+      - { name: "camera_audio_modules", x_start_m: 132.0, x_end_m: 142.0 }
+      - { name: "battery_insert", x_start_m: 142.0, x_end_m: 146.0 }
+      - { name: "hero_btb_buckle", x_start_m: 146.0, x_end_m: 150.0 }
+      - { name: "hero_screwdriving", x_start_m: 150.0, x_end_m: 154.0 }
+      - { name: "hero_adhesive_dispense", x_start_m: 154.0, x_end_m: 158.0 }
+      - { name: "hero_back_cover_press", x_start_m: 158.0, x_end_m: 164.0, parallel_slots: 12 }
+      - { name: "cure_and_buffer", x_start_m: 164.0, x_end_m: 176.0 }
+  - id: 5
+    name: "Checks"
+    x_start_m: 176.0
+    x_end_m: 198.0
+    sub_stations:
+      - { name: "leak_test_bank", x_start_m: 176.0, x_end_m: 188.0, parallel_slots: 8 }
+      - { name: "cosmetic_dome_aoi", x_start_m: 188.0, x_end_m: 198.0 }
+  - id: 6
+    name: "Final Test"
+    x_start_m: 198.0
+    x_end_m: 258.0
+    sub_stations:
+      - { name: "power_charge_test", x_start_m: 198.0, x_end_m: 206.0, station_count: 6 }
+      - { name: "rf_antenna_chambers", x_start_m: 206.0, x_end_m: 224.0, station_count: 14 }
+      - { name: "audio_acoustic_test", x_start_m: 224.0, x_end_m: 232.0, station_count: 7 }
+      - { name: "camera_af_calibration", x_start_m: 232.0, x_end_m: 244.0, station_count: 10 }
+      - { name: "display_optical_test", x_start_m: 244.0, x_end_m: 251.0, station_count: 6 }
+      - { name: "sensor_imu_test", x_start_m: 251.0, x_end_m: 258.0, station_count: 6 }
+  - id: 7
+    name: "Aging, Packaging and Out"
+    x_start_m: 258.0
+    x_end_m: 310.0
+    sub_stations:
+      - { name: "aging_chambers", x_start_m: 258.0, x_end_m: 286.0, chambers: 2, phones_per_chamber: 2460 }
+      - { name: "final_retest", x_start_m: 286.0, x_end_m: 292.0 }
+      - { name: "box_packaging", x_start_m: 292.0, x_end_m: 304.0 }
+      - { name: "exit_palletizer", x_start_m: 304.0, x_end_m: 310.0 }
+
+# Machine and robot class specifications
+machines:
+  solder_printer:
+    length_m: 1.55
+    depth_m: 1.80
+    height_m: 1.55
+    stencil_size_m: [0.584, 0.584, 0.00012]
+    squeegee_width_m: 0.250
+    squeegee_speed_mps: 0.065
+    squeegee_angle_deg: 60.0
+    cycle_s: 6.0
+  spi:
+    length_m: 1.25
+    depth_m: 1.55
+    height_m: 1.50
+    scan_line_width_m: 0.16
+    scan_speed_mps: 0.12
+  placement_module:
+    length_m: 1.00              # exact spec: 1.00 x 2.23 x 1.45 m
+    depth_m: 2.23
+    height_m: 1.45
+    gantries: 2
+    nozzles_per_head: 20
+    cph_per_head: 48000
+    cph_total: 96000            # ~26.67 placements/s
+    accuracy_3sigma_m: 0.000025 # 25 um
+    min_placement_force_n: 0.5
+    feeder_slots: 80
+    feeder_pitch_m: 0.008
+    revolver_radius_m: 0.042
+    revolver_height_m: 0.145
+    nozzle_length_m: 0.032
+    nozzle_tip_d_m: 0.0008
+    gantry_max_vel_mps: 3.5
+    gantry_max_acc_mps2: 45.0
+    gantry_max_jerk_mps3: 900.0
+  reflow_oven:
+    length_m: 6.50              # spec: ~6-7 m
+    depth_m: 1.55
+    height_m: 1.48
+    heating_zones: 10
+    cooling_zones: 3
+    alloy: "SAC305"
+    peak_temp_c: 242.0          # within 235-250 C
+    ramp_rate_c_per_s: 2.0      # within 1-3 C/s
+    tunnel_opening_m: [0.36, 0.055]
+  aoi:
+    length_m: 1.35
+    depth_m: 1.50
+    height_m: 1.52
+    strobe_freq_hz: 12.0
+  board_tester:
+    cabinet_width_m: 1.80       # along X
+    cabinet_depth_m: 1.65       # along Y
+    cabinet_height_m: 2.10
+    drawers_per_cabinet: 4      # 4 drawers x 10 slots = 40 mainboards per tester
+    slots_per_drawer: 10
+    drawer_stroke_m: 0.52
+    test_duration_s: 180.0      # parallel slots required: ceil(180/6) = 30 <= 40
+    drawer_max_vel_mps: 0.85
+    drawer_max_acc_mps2: 4.5
+    drawer_max_jerk_mps3: 45.0
+  assembly_cell:
+    length_m: 2.00              # modular "Platform + Module" enclosure
+    depth_m: 1.60
+    height_m: 2.15
+    extrusion_profile_m: 0.045  # 45x45 mm aluminum extrusion
+    window_thickness_m: 0.006   # ESD polycarbonate
+    table_height_m: 0.86
+    stack_light_height_m: 0.32
+    hmi_size_m: [0.38, 0.24]    # 17-inch touchscreen
+  leak_tester:
+    chamber_w_m: 0.28
+    chamber_d_m: 0.22
+    chamber_h_m: 0.16
+    test_duration_s: 36.0       # parallel slots required: ceil(36/6) = 6 <= 8
+    test_pressure_kpa: 25.0
+  cosmetic_dome:
+    dome_radius_m: 0.26
+    camera_height_m: 0.42
+  rf_chamber:
+    width_m: 0.65
+    depth_m: 0.72
+    height_m: 0.62
+    door_stroke_m: 0.34
+    test_duration_s: 48.0       # parallel slots required: ceil(48/6) = 8 <= 14
+  aging_chamber:
+    length_m: 12.5
+    depth_m: 3.6
+    height_m: 2.65
+    aisle_width_m: 1.45
+    rack_columns: 15            # 2 sides x 15 cols x 10 shelves x 8 phones + 60 = 2460
+    rack_shelves: 10
+    phones_per_tray: 8
+    aging_duration_s: 14760.0   # 2460 * 6.0 s = 4.1 hours soak time
+    temp_c: 45.0
+  agv:
+    length_m: 1.05
+    width_m: 0.72
+    height_m: 0.34
+    rack_height_m: 1.35
+    max_vel_mps: 1.20
+    max_acc_mps2: 0.90
+    max_jerk_mps3: 3.0
+
+# Robot kinematics & calibrated 7-segment S-curve motion limits
+robots:
+  scara:
+    class_name: "4-axis High-Speed SCARA (350mm class)"
+    reach_m: 0.350              # spec: 250-350 mm
+    link1_m: 0.200
+    link2_m: 0.150
+    base_height_m: 0.220
+    arm1_z_m: 0.265
+    arm2_z_m: 0.320
+    z_stroke_m: 0.150           # exact spec: 150 mm
+    payload_nom_kg: 2.0
+    payload_max_kg: 4.0
+    repeatability_m: 0.00001    # +/-0.01 mm
+    target_cycle_s: 0.33        # standard 25x300x25 mm cycle
+    # Joint limits: J1 (deg), J2 (deg), J3 (m, 0=top down to -0.150), J4 (deg)
+    limits:
+      j1_deg: [-140.0, 140.0]
+      j2_deg: [-137.0, 137.0]
+      j3_m: [-0.150, 0.0]
+      j4_deg: [-360.0, 360.0]
+    # Calibrated S-curve axis limits (verified by tests/test_cycle_times.py -> 0.330 s)
+    motion:
+      j1_max_vel_dps: 1585.0
+      j1_max_acc_dps2: 59800.0
+      j1_max_jerk_dps3: 4030000.0
+      j2_max_vel_dps: 2275.0
+      j2_max_acc_dps2: 86700.0
+      j2_max_jerk_dps3: 5870000.0
+      j3_max_vel_mps: 3.15
+      j3_max_acc_mps2: 132.0
+      j3_max_jerk_mps3: 9230.0
+      j4_max_vel_dps: 4880.0
+      j4_max_acc_dps2: 185800.0
+      j4_max_jerk_dps3: 12580000.0
+
+  six_axis:
+    class_name: "Compact 6-axis Articulated Robot (580mm class)"
+    reach_m: 0.580              # spec: 475 or 580 mm
+    base_footprint_m: [0.160, 0.160]
+    mass_kg: 21.0
+    payload_max_kg: 4.0
+    repeatability_m: 0.00001    # 0.01 mm
+    target_cycle_s: 0.42        # standard 25x300x25 mm cycle (1 kg load)
+    # Standard spherical-wrist DH link lengths (m):
+    # d1=base->J2 height, a1=J1->J2 radial offset, a2=upper arm, a3=elbow offset, d4=forearm, d6=wrist->flange
+    dh:
+      d1_m: 0.327
+      a1_m: 0.000
+      a2_m: 0.270
+      a3_m: 0.030
+      d4_m: 0.300
+      d6_m: 0.064
+    limits:
+      j1_deg: [-180.0, 180.0]
+      j2_deg: [-115.0, 113.0]
+      j3_deg: [-205.0, 55.0]
+      j4_deg: [-230.0, 230.0]
+      j5_deg: [-125.0, 120.0]
+      j6_deg: [-400.0, 400.0]
+    # Calibrated S-curve axis limits (verified by tests/test_cycle_times.py -> 0.420 s)
+    motion:
+      j1_max_vel_dps: 760.0
+      j1_max_acc_dps2: 19650.0
+      j1_max_jerk_dps3: 834000.0
+      j2_max_vel_dps: 628.0
+      j2_max_acc_dps2: 16370.0
+      j2_max_jerk_dps3: 698000.0
+      j3_max_vel_dps: 694.0
+      j3_max_acc_dps2: 18000.0
+      j3_max_jerk_dps3: 766000.0
+      j4_max_vel_dps: 892.0
+      j4_max_acc_dps2: 25100.0
+      j4_max_jerk_dps3: 1081000.0
+      j5_max_vel_dps: 826.0
+      j5_max_acc_dps2: 23460.0
+      j5_max_jerk_dps3: 991000.0
+      j6_max_vel_dps: 1189.0
+      j6_max_acc_dps2: 32740.0
+      j6_max_jerk_dps3: 1352000.0
+
+precision_motion:
+  vision_dwell_s: 0.090         # 90 ms within 50-150 ms assumption
+  final_approach_dist_m: 0.002  # 2 mm slow final descent
+  final_approach_vel_mps: 0.025
+  vacuum_cup_compress_m: 0.0008 # 0.8 mm silicone compression on contact
+  btb_press_force_n: 8.5        # <= 10 N limit
+  btb_compliance_m: 0.00045     # 0.45 mm elastic compliance snap
+  btb_hold_s: 0.140
+
+# Look development & color management
+lookdev:
+  view_transform: "AgX"
+  look: "AgX - Medium High Contrast"
+  exposure_lights_out: 0.45
+  exposure_lit: -0.90
+  shutter_angle_deg: 180.0      # motion_blur_shutter = 0.5
+  sensor_width_mm: 36.0
+  compositor:
+    glare_threshold: 1.4
+    glare_mix: -0.65
+    vignette_strength: 0.14
+    ca_dispersion: 0.0025
+    grain_amount: 0.015
+
+# Render profiles
+render_profiles:
+  draft:
+    width: 1280
+    height: 720
+    fps: 30
+    samples: 12
+    adaptive_threshold: 0.08
+    use_denoising: true
+    max_bounces: 4
+    bit_depth: 8
+  review:
+    width: 1920
+    height: 1080
+    fps: 30
+    samples: 28
+    adaptive_threshold: 0.04
+    use_denoising: true
+    max_bounces: 6
+    bit_depth: 8
+  final:
+    width: 3840
+    height: 2160
+    fps: 60
+    samples: 64                 # Tuned/validated during pre-render benchmark
+    adaptive_threshold: 0.03
+    use_denoising: true
+    max_bounces: 6
+    bit_depth: 16
+
+# Shot list (~46 s total, matching section 5)
+shots:
+  - id: 1
+    name: "establishing"
+    title: "DARK FACTORY — LINE 06"
+    duration_s: 5.0
+    time_scale: 1.0             # real-time
+    focal_mm: 24.0
+    fstop: 4.0
+    stage_focus: "hall"
+    x_focus_m: 145.0
+  - id: 2
+    name: "paste_printing"
+    title: "STAGE 01 · SOLDER PASTE & SPI"
+    duration_s: 4.0
+    time_scale: 1.0
+    focal_mm: 65.0
+    fstop: 5.6
+    stage_focus: "solder_printer"
+    x_focus_m: 5.2
+  - id: 3
+    name: "placement"
+    title: "STAGE 01 · 96,000 CPH PLACEMENT"
+    duration_s: 6.0
+    time_scale: 1.0             # First 2.5 s real-time, last 3.5 s 8x slow motion (labeled)
+    slowmo_split_s: 2.5
+    slowmo_factor: 8.0
+    focal_mm: 100.0
+    fstop: 11.0
+    stage_focus: "placement_bank"
+    x_focus_m: 14.5
+  - id: 4
+    name: "reflow"
+    title: "STAGE 01 · SAC305 REFLOW & AOI"
+    duration_s: 4.0
+    time_scale: 0.25            # 4x slow-motion solder wetting macro
+    slowmo_factor: 4.0
+    focal_mm: 100.0
+    fstop: 11.0
+    stage_focus: "reflow_oven"
+    x_focus_m: 29.0
+  - id: 5
+    name: "board_test"
+    title: "STAGE 02 · 40-SLOT BOARD TEST"
+    duration_s: 4.0
+    time_scale: 1.0
+    focal_mm: 35.0
+    fstop: 4.0
+    stage_focus: "board_test_rack_1"
+    x_focus_m: 68.0
+  - id: 6
+    name: "hero_assembly"
+    title: "STAGE 04 · HERO ROBOTIC ASSEMBLY"
+    duration_s: 8.0
+    time_scale: 1.0             # Cut between real-time wides and 4x slow-motion BTB macro
+    slowmo_factor: 4.0
+    focal_mm: 55.0
+    fstop: 5.6
+    stage_focus: "hero_assembly"
+    x_focus_m: 148.0
+  - id: 7
+    name: "leak_cosmetic"
+    title: "STAGE 05 · IP68 LEAK & DOME AOI"
+    duration_s: 3.0
+    time_scale: 1.0
+    focal_mm: 50.0
+    fstop: 5.6
+    stage_focus: "cosmetic_dome_aoi"
+    x_focus_m: 190.0
+  - id: 8
+    name: "final_test"
+    title: "STAGE 06 · 49-STATION FINAL TEST"
+    duration_s: 4.0
+    time_scale: 1.0
+    focal_mm: 40.0
+    fstop: 4.0
+    stage_focus: "camera_af_calibration"
+    x_focus_m: 234.0
+  - id: 9
+    name: "aging_chamber"
+    title: "STAGE 07 · 2,460-UNIT AGING CHAMBER"
+    duration_s: 4.0
+    time_scale: 1.0
+    focal_mm: 24.0
+    fstop: 2.8
+    stage_focus: "aging_chambers"
+    x_focus_m: 270.0
+  - id: 10
+    name: "packaging_exit"
+    title: "STAGE 07 · PACKAGING & LINE EXIT"
+    duration_s: 4.0
+    time_scale: 1.0
+    focal_mm: 28.0
+    fstop: 4.0
+    stage_focus: "exit_palletizer"
+    x_focus_m: 306.0
+    end_card_duration_s: 2.0
+
+audio:
+  sample_rate_hz: 48000
+  channels: 2
+  target_lufs: -16.0
+  true_peak_limit_dbfs: -1.5
+  hvac_bed_db: -34.0
+  conveyor_bed_db: -36.0

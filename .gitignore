@@ -1,0 +1,29 @@
+# Installed portable Blender build (kept out of git)
+tools/blender/
+
+# Render outputs & intermediate caches
+frames/
+out/
+*.exr
+*.blend
+*.blend1
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.flac
+*.mp3
+
+# Python & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Temporary / scratch
+tmp/
+*.log
+.DS_Store
