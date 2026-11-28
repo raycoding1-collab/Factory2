@@ -8,6 +8,7 @@ out/
 *.blend
 *.blend1
 *.mp4
+!release/*.mp4
 *.mov
 *.mkv
 *.wav
