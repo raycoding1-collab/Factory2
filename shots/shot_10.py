@@ -45,14 +45,14 @@ def build_shot(
             bx = eval_exit_box_x(t_s + 2.0, slot_i)
             keyframe_object_loc(box, (bx, 0.0, z_work), fr)
 
-    # Pull-back from exit optical gate at x=310.0 m to wide dark-factory finale perspective
+    # Smooth pull-back from exit optical gate at x=310.0 m to wide dark-factory finale perspective
     create_motion_control_camera(
         scene,
         "Cam_Shot10",
-        pos_start=(exit_x + 1.35, -1.65, 1.48),
-        pos_end=(exit_x + 6.80, -6.20, 3.85),
-        target_start=(exit_x - 0.6, 0.0, z_work + 0.10),
-        target_end=(exit_x - 16.0, 2.4, 1.25),
+        pos_start=(exit_x + 1.65, -2.05, 1.55),
+        pos_end=(exit_x + 4.90, -4.60, 3.15),
+        target_start=(exit_x - 0.8, 0.0, z_work + 0.10),
+        target_end=(exit_x - 10.0, 1.4, 1.20),
         lens_mm=float(shot["focal_mm"]),
         fstop=float(shot["fstop"]),
         use_dof=False,

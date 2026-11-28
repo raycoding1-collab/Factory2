@@ -62,9 +62,9 @@ def mix_full_soundtrack(out_wav: str | Path | None = None) -> dict:
             mix[i0:i1, 1] += seg_snip * math.sin(ang)
             event_count += 1
 
-    # Gentle fade in (0.35 s) and fade out over end card (1.2 s)
+    # Gentle fade in (0.35 s) and clean fade-out across End Card (2.2 s)
     fi = min(n_total // 10, int(0.35 * sr))
-    fo = min(n_total // 4, int(1.20 * sr))
+    fo = min(n_total // 4, int(2.20 * sr))
     mix[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
     mix[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
 

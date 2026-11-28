@@ -60,15 +60,15 @@ def build_shot(
         dz = eval_rf_door_z(t_s, stroke_m=0.34)
         keyframe_object_loc(rf_door, (float(rf_door.location.x), float(rf_door.location.y), door_z_closed + dz), fr)
 
-    # Smooth lateral dolly tracking past RF chamber door -> ISO AF calibration chart -> glowing OLED display test!
+    # Smooth, stately lateral dolly framing RF chamber door -> ISO AF calibration chart -> OLED display test
     create_motion_control_camera(
         scene,
         "Cam_Shot08",
-        pos_start=(rf_x - 0.45, -1.85, z_work + 0.48),
-        pos_end=(disp_x - 0.35, -1.55, z_work + 0.52),
-        target_start=(rf_x + 0.35, 0.12, z_work + 0.28),
-        target_end=(cam_x + 1.15, 0.16, z_work + 0.24),
-        lens_mm=float(shot["focal_mm"]),
+        pos_start=(rf_x + 0.35, -2.35, z_work + 0.52),
+        pos_end=(cam_x + 0.95, -2.15, z_work + 0.48),
+        target_start=(rf_x + 0.85, 0.16, z_work + 0.30),
+        target_end=(cam_x + 0.75, 0.16, z_work + 0.28),
+        lens_mm=34.0,
         fstop=float(shot["fstop"]),
         use_dof=True,
     )

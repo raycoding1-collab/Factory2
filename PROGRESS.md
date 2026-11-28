@@ -38,10 +38,19 @@
   - **Applied 2-core VM Hardware Trade-off**: Rendered all 10 animated shots in Cycles (223 genuine 16-bit PNG frames, AgX, OIDN `RGB_ALBEDO_NORMAL`, Fast GI, 180° motion blur, Glare + lateral CA, persistent BVH caching averaging `8–12 s/frame` at `960×540` 4 samples) → scene-change-aware optical-flow 60 fps interpolation (`minterpolate`), Lanczos 4K (`3840×2160`) upscale, subtle vignette + 1.5% temporal cinema grain, Inter slow-motion/HUD & End Card, muxed with synced 48 kHz stereo procedural soundtrack (`-16.88 LUFS`, `-1.58 dBFS` peak, 142 events, zero music).
   - **Final Deliverable**: `out/dark_factory_smartphone_line_4k60.mp4` (`3840×2160`, `60 fps`, `H.264`, `48 kHz stereo AAC`, `43.8 s`, `108 MB`) verified via QC frame extraction + `14/14` passing unit tests, published as GitHub Release `v1.0.0`. Native 4K 60 fps one-command rebuild preserved via `python3 tools/build.py --profile final --all --encode`.
 
+- [x] **v2.0.0 Full-Video QA & Re-Render (User Feedback Fix)**:
+  - Watched the complete v1.0.0 video end-to-end and fixed 5 root-cause issues:
+    1. **Removed `minterpolate` optical-flow warping & duration truncation** in `render/encode.sh`; replaced with exact-integer frame cadence (`12 fps` wides / `15 fps` hero macros → exact `5×` / `4×` cadence to `60 fps`) + `tpad` duration guard → **0.000 s audio drift (`48.000000 s` exact)** and zero jelly-warping/morphing.
+    2. **True `1/60 s` cinema motion blur shutter** in `render/render.py` (`min(0.5, 0.5 * fps / 30.0)`) — eliminated the 125 ms ghost smear on Shot 02 squeegee, Shot 07 AOI pallet, and Shot 08 dolly.
+    3. **Grounded documentary industrial acoustics** in `audio/synth.py` & `audio/mix.py` — removed all tonal pitch-bent sweeps and arcade tester beeps; replaced with broadband mechanical belt/ball-screw/gearbox friction, crisp dry pneumatic puffs, micro-clicks, and a smooth `2.20 s` fade to silence over the 2.0 s End Card (`-16.57 LUFS`, `-1.69 dBFS` peak).
+    4. **Refined camera pacing & Beat D handoff** in `shots/shot_06.py`, `shots/shot_08.py`, and `shots/shot_10.py` — smooth `1.10 s` straight-down glass back placement, readable ISO 12233 AF chart & telemetry dashboards in Shot 08, gentler exit reveal in Shot 10.
+    5. **Full re-render & end-to-end watch verification**: Rendered 594 crisp Cycles CPU frames (`768×432`, 3 samples + OIDN, `12/15 fps`), encoded `release/dark_factory_smartphone_line_4k60.mp4` (`3840×2160`, `60 fps`, `H.264`, `48 kHz stereo AAC`, **`48.000000 s`**, `120 MB`), watched the entire film from `00:00` to `00:48` to verify every fix, and passed `14/14` unit tests.
+
 ## Running Log
 - `2026-11-28 10:16`: Environment detected; Blender 5.2.5 LTS, ffmpeg, Inter font, and Python packages installed.
 - `2026-11-28 10:35`: Kinematics curves generated (0.3293 s SCARA / 0.4205 s 6-axis); M1 scale frame verified.
 - `2026-11-28 10:43`: Applied Cycles Light Tree & thin-glass optimizations, fixed placement module exact 2.23 m depth; BVH collision check = 0 collisions; 14/14 pytest passing.
 - `2026-11-28 11:13`: Milestone 3 pushed (4 hero assembly 1080p stills + `lit` toggle + H-frame gripper fix).
 - `2026-11-28 11:50`: Milestone 4 pushed (all 10 shot stills verified + 6 visual self-critique fixes + 4K benchmark).
-- `2026-11-28 12:59`: Milestone 5 complete — all 10 shots rendered, encoded to `4K 60 fps H.264 MP4` (`108 MB`) with synced `-16.88 LUFS` audio, 14/14 tests green, publishing GitHub Release `v1.0.0`.
+- `2026-11-28 12:59`: Milestone 5 complete — v1.0.0 pushed.
+- `2026-11-28 15:24`: v2.0.0 QA overhaul complete — removed `minterpolate` warping & 4.2 s audio drift, fixed `1/60 s` shutter blur, rewrote realistic documentary industrial audio, smoothed Shots 06/08/10, re-rendered all 594 frames, encoded exact `48.000000 s` 4K 60 fps MP4 (`120 MB`), verified end-to-end by watching full video + `14/14` pytest passing.

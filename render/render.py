@@ -61,6 +61,8 @@ def main() -> None:
         scene.render.resolution_x = int(args.width)
     if args.height is not None:
         scene.render.resolution_y = int(args.height)
+    # Keep physical shutter exposure at true ~1/60 s (180 deg @ 30 fps) regardless of render fps
+    scene.render.motion_blur_shutter = min(0.5, 0.5 * (float(scene.render.fps) / 30.0))
     t_build = time.time() - t_build0
 
     if args.out_dir:

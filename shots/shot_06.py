@@ -203,24 +203,23 @@ def build_shot(
             keyframe_object_loc(drv_root, (xC + 0.014, 0.028, z_drv), fr)
             keyframe_object_rot(drv_bit, (0.0, 0.0, 48.0 + (tc - 1.05) * 72.0), fr)
 
-        # --- Beat D: Adhesive Dispensing (5.8..6.8 s) -> Back Glass Vacuum Placement & Press (6.8..8.0 s) ---
+        # --- Beat D: Adhesive Dispensing (5.8..6.55 s) -> Back Glass Vacuum Placement & Press (6.55..8.0 s) ---
         td = max(0.0, t - 5.8)
-        if td <= 1.0:
-            dx, dy = eval_perimeter_dispense(td)
+        if td <= 0.75:
+            dx, dy = eval_perimeter_dispense(td / 0.75)
             keyframe_object_loc(disp, (xD + dx, dy, z_phone + 0.0075), fr)
-            keyframe_object_loc(back_glass, (xD, 0.14, z_phone + 0.095), fr)
-            keyframe_object_loc(vac_d["root"], (xD - 0.018, 0.14, z_phone + 0.165), fr)
+            keyframe_object_loc(back_glass, (xD, 0.0, z_phone + 0.082), fr)
+            keyframe_object_loc(vac_d["root"], (xD - 0.018, 0.0, z_phone + 0.150), fr)
         else:
-            # Dispenser retracts out of the way; vacuum head brings glass back cover down & presses!
-            keyframe_object_loc(disp, (xD - 0.18, -0.14, z_phone + 0.12), fr)
-            u = min(1.0, (td - 1.0) / 0.75)
+            # Dispenser smoothly lifts away; vacuum head lowers glass back cover smoothly straight down & presses!
+            u_r = min(1.0, (td - 0.75) / 0.25)
+            keyframe_object_loc(disp, (xD - 0.18 * u_r, -0.14 * u_r, z_phone + 0.0075 + 0.11 * u_r), fr)
+            u = min(1.0, (td - 0.75) / 1.10)
             su = u * u * u * (10.0 + u * (-15.0 + 6.0 * u))
-            y_bg = 0.14 * (1.0 - min(1.0, su * 1.8))
-            z_bg = z_phone + 0.095 - (0.095 - 0.00720) * max(0.0, min(1.0, (u - 0.25) / 0.70))
-            keyframe_object_loc(back_glass, (xD, y_bg, z_bg), fr)
-            # Silicone vacuum cup compression on final press (u > 0.95)
-            press_comp = -0.0008 if u >= 0.95 else 0.0
-            keyframe_object_loc(vac_d["root"], (xD - 0.018, y_bg, z_bg + 0.068 + press_comp), fr)
+            z_bg = z_phone + 0.082 - (0.082 - 0.00720) * su
+            keyframe_object_loc(back_glass, (xD, 0.0, z_bg), fr)
+            press_comp = -0.0008 if u >= 0.94 else 0.0
+            keyframe_object_loc(vac_d["root"], (xD - 0.018, 0.0, z_bg + 0.068 + press_comp), fr)
 
     # =========================================================================
     # MULTI-BEAT MOTION-CONTROL CAMERA (CLEAN CUTS BETWEEN WIDE & MACRO!)

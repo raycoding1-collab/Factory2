@@ -52,17 +52,13 @@ for entry in "${SHOT_SPECS[@]}"; do
   fi
 
   # Detect actual shot fps from frame count / spec duration
+  # Exact-integer cadence to TARGET_FPS (zero optical-flow morphing/warping),
+  # exact shot_dur via tpad clone guard so total runtime matches audio to 0.000 s,
+  # crisp Lanczos 4K upscale + subtle vignette + subtle 1-unit film grain + Inter HUD
   shot_dur=$(python3 -c "from spec.loader import get_shot; print(get_shot(int('$sid'))['duration_s'])")
-  in_fps=$(python3 -c "print(max(1, int(round($n_png / float($shot_dur)))))")
-
-  # Smooth 60 fps motion (optical-flow with scene-change detection if input < target fps),
-  # then crisp Lanczos 4K upscale + subtle vignette + 1.5% temporal film grain + Inter HUD
-  if [[ "$in_fps" -lt "$TARGET_FPS" ]]; then
-    vf="minterpolate=fps=${TARGET_FPS}:mi_mode=mci:mc_mode=obmc:me_mode=bidir:vsbmc=1:scd=fdiff,scale=${TARGET_W}:${TARGET_H}:flags=lanczos"
-  else
-    vf="scale=${TARGET_W}:${TARGET_H}:flags=lanczos,fps=${TARGET_FPS}"
-  fi
-  vf="${vf},vignette=angle=PI/7,noise=alls=3:allf=t+u"
+  in_fps=$(python3 -c "print(f'{$n_png / float($shot_dur):.6f}')")
+  vf="fps=${TARGET_FPS},tpad=stop_mode=clone:stop_duration=0.5,scale=${TARGET_W}:${TARGET_H}:flags=lanczos"
+  vf="${vf},vignette=angle=PI/7,noise=alls=1:allf=t+u"
   vf="${vf},drawtext=fontfile=${FONT_SEMI}:text='${title}':x=64:y=h-th-54:fontsize=h/40:fontcolor=white@0.72"
   vf="${vf},drawtext=fontfile=${FONT_REG}:text='TAKT 6.0 s':x=w-tw-64:y=h-th-54:fontsize=h/42:fontcolor=0x7ad8f5@0.72"
   if [[ -n "$extra_dt" ]]; then
@@ -86,10 +82,11 @@ for entry in "${SHOT_SPECS[@]}"; do
   ffmpeg -y -hide_banner -loglevel error \
     -framerate "${in_fps}" -i "${sdir}/frame_%05d.png" \
     -vf "${vf}" -t "${shot_dur}" -r "${TARGET_FPS}" \
-    -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -video_track_timescale 60000 \
+    -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -video_track_timescale 60000 \
     "${clip}.part.mp4" && mv "${clip}.part.mp4" "$clip"
+  actual_dur=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$clip")
   echo "file '${REPO_ROOT}/${clip}'" >> "$CONCAT_LIST"
-  echo "[encode] shot ${sid} (${n_png} frames @ ${in_fps} fps -> ${TARGET_W}x${TARGET_H}@${TARGET_FPS}fps) OK"
+  echo "[encode] shot ${sid} (${n_png} frames @ ${in_fps} fps -> ${TARGET_W}x${TARGET_H}@${TARGET_FPS}fps, dur=${actual_dur}s) OK"
 done
 
 # Generate 2.0 s End Card: black background, clean Inter white text, large numbers + small labels, gentle fade in & out, ZERO logos

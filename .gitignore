@@ -24,7 +24,8 @@ __pycache__/
 .venv/
 venv/
 
-# Temporary / scratch
+# Temporary / scratch / generated textures
 tmp/
+assets/textures/
 *.log
 .DS_Store

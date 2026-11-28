@@ -1,8 +1,8 @@
-"""Procedural industrial machine foley & servo synthesizer (pure numpy/scipy, 48 kHz).
+"""Realistic procedural industrial machine foley & servo synthesizer (pure numpy/scipy, 48 kHz).
 
-Zero music, zero stock samples — every machine sound is physically modeled from filtered noise,
-harmonic FM servo sweeps, damped mechanical transients, and pneumatic resonances.
-Slow-motion shots automatically lower pitch and stretch envelopes via `pitch_scale`.
+Strictly documentary-grade, grounded industrial acoustics — zero cartoon sirens, zero arcade beeps,
+zero music. Modeled from mechanical bearing/belt noise, muted AC servo PWM hum, crisp pneumatic
+air valves, micro-relay clicks, and cleanroom HEPA airflow.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from scipy import signal
 
 def _bandpass(x: np.ndarray, sr: int, lo_hz: float, hi_hz: float, order: int = 3) -> np.ndarray:
     nyq = 0.5 * sr
-    lo = max(15.0, min(lo_hz, nyq * 0.92)) / nyq
+    lo = max(20.0, min(lo_hz, nyq * 0.90)) / nyq
     hi = max(lo + 0.01, min(hi_hz, nyq * 0.98)) / nyq
     sos = signal.butter(order, [lo, hi], btype="bandpass", output="sos")
     return signal.sosfilt(sos, x)
@@ -21,28 +21,26 @@ def _bandpass(x: np.ndarray, sr: int, lo_hz: float, hi_hz: float, order: int = 3
 
 def _lowpass(x: np.ndarray, sr: int, cutoff_hz: float, order: int = 3) -> np.ndarray:
     nyq = 0.5 * sr
-    wn = max(20.0, min(cutoff_hz, nyq * 0.98)) / nyq
+    wn = max(25.0, min(cutoff_hz, nyq * 0.98)) / nyq
     sos = signal.butter(order, wn, btype="lowpass", output="sos")
     return signal.sosfilt(sos, x)
 
 
 def synth_cleanroom_bed(duration_s: float, sr: int = 48000, seed: int = 7) -> np.ndarray:
-    """Continuous cleanroom HEPA HVAC hum + subtle low conveyor belt rumble (stereo)."""
+    """Continuous cleanroom HEPA HVAC air-handling bed + subtle low conveyor belt rumble (stereo)."""
     rng = np.random.default_rng(seed)
     n = int(round(duration_s * sr))
     t = np.arange(n, dtype=np.float64) / sr
 
-    # Decorrelated stereo HEPA air-handling pink-ish airflow
     out = np.zeros((n, 2), dtype=np.float64)
     for ch in range(2):
         white = rng.standard_normal(n)
-        air = _bandpass(white, sr, 90.0, 620.0, order=2) * 0.022
-        rumble = _lowpass(rng.standard_normal(n), sr, 115.0, order=3) * 0.030
-        # Subtle 50 Hz / 100 Hz / 150 Hz China-grid (50 Hz!) transformer & blower fundamental
+        air = _bandpass(white, sr, 110.0, 520.0, order=2) * 0.045
+        rumble = _lowpass(rng.standard_normal(n), sr, 95.0, order=3) * 0.055
+        # Subtle 50 Hz / 100 Hz industrial HVAC fan fundamental
         hum = (
-            0.008 * np.sin(2.0 * math.pi * 50.0 * t + ch * 0.4)
-            + 0.005 * np.sin(2.0 * math.pi * 100.0 * t + ch * 0.9)
-            + 0.002 * np.sin(2.0 * math.pi * 150.0 * t)
+            0.012 * np.sin(2.0 * math.pi * 50.0 * t + ch * 0.5)
+            + 0.006 * np.sin(2.0 * math.pi * 100.0 * t + ch * 1.1)
         )
         out[:, ch] = air + rumble + hum
     return out
@@ -56,134 +54,125 @@ def synth_event(
     meta: dict | None = None,
     seed: int = 1,
 ) -> np.ndarray:
-    """Synthesize a mono sound snippet for a single physical factory event."""
+    """Synthesize realistic grounded industrial foley for a single physical factory event."""
     meta = meta or {}
     rng = np.random.default_rng(seed)
     dur = max(0.025, float(duration_s))
     n = int(round(dur * sr))
     t = np.arange(n, dtype=np.float64) / sr
-    ps = max(0.12, min(1.5, float(pitch_scale)))
+    ps = max(0.25, min(1.25, float(pitch_scale)))
 
     # Smooth anti-click fade envelope
     env = np.ones(n, dtype=np.float64)
-    fade = min(n // 4, int(0.008 * sr))
+    fade = min(n // 4, int(0.010 * sr))
     if fade > 1:
         env[:fade] = np.linspace(0.0, 1.0, fade)
         env[-fade:] = np.linspace(1.0, 0.0, fade)
 
     if event_type == "servo_move":
-        # Industrial AC servo whine: pitch & amplitude follow bell-shaped S-curve speed!
-        spd = float(meta.get("speed", 1.0))
-        bell = np.sin(math.pi * t / dur) ** 1.4
-        f_inst = (340.0 + 980.0 * spd * bell) * ps
-        phase = 2.0 * math.pi * np.cumsum(f_inst) / sr
-        sig = (
-            0.55 * np.sin(phase)
-            + 0.25 * np.sin(2.0 * phase)
-            + 0.12 * np.sin(3.0 * phase)
-            + 0.06 * _bandpass(rng.standard_normal(n), sr, 800 * ps, 3200 * ps)
-        ) * bell * 0.24
-        return sig * env
+        # Real industrial robot arm acoustics: linear-guide / harmonic-drive / belt rolling texture
+        # (broadband mechanical friction shaped by velocity profile — ZERO vocal pitch-bend!)
+        spd = min(1.3, float(meta.get("speed", 1.0)))
+        bell = np.sin(math.pi * t / dur) ** 0.85
+        # Dominant mechanical belt + ball-screw rolling sound
+        mech_mid = _bandpass(rng.standard_normal(n), sr, 360.0 * ps, 2200.0 * ps, order=2) * 0.45
+        mech_low = _bandpass(rng.standard_normal(n), sr, 110.0 * ps, 340.0 * ps, order=2) * 0.30
+        # Very faint high-frequency brushless PWM whine (barely audible, non-tonal feel)
+        pwm = _bandpass(rng.standard_normal(n), sr, 2600.0 * ps, 4800.0 * ps, order=2) * 0.12
+        return (mech_mid + mech_low + pwm) * bell * (0.20 + 0.08 * spd) * env
 
     if event_type == "precision_settle":
-        # Soft servo brake/damping settle thump on precision stop
-        f0 = 185.0 * ps
-        decay = np.exp(-t / (0.022 / ps))
-        sig = (0.45 * np.sin(2.0 * math.pi * f0 * t) + 0.18 * _lowpass(rng.standard_normal(n), sr, 420 * ps)) * decay * 0.28
-        return sig * env
+        # Soft damped mechanical brake stop thud
+        decay = np.exp(-t / (0.015 / ps))
+        thump = _lowpass(rng.standard_normal(n), sr, 240.0 * ps, order=3) * 0.65
+        click = _bandpass(rng.standard_normal(n), sr, 900.0 * ps, 2600.0 * ps, order=2) * np.exp(-t / (0.004 / ps)) * 0.28
+        return (thump + click) * decay * 0.24 * env
 
     if event_type in ("vacuum_pick", "vacuum_release", "pneumatic_release", "dispenser_hiss", "air_pressurize"):
-        # High-frequency compressed-air / Venturi vacuum hiss
+        # Clean, crisp compressed-air / Venturi micro-valve puff
         white = rng.standard_normal(n)
-        lo = 1800.0 * ps if event_type != "air_pressurize" else 900.0 * ps
-        hi = 9500.0 * ps if event_type != "air_pressurize" else 5200.0 * ps
+        lo = 2800.0 * ps if event_type != "air_pressurize" else 1100.0 * ps
+        hi = 9500.0 * ps if event_type != "air_pressurize" else 4400.0 * ps
         hiss = _bandpass(white, sr, lo, hi, order=2)
         if event_type in ("vacuum_pick", "vacuum_release", "pneumatic_release"):
-            shape = np.exp(-t / (0.045 / ps)) * (1.0 - np.exp(-t / 0.004))
+            shape = np.exp(-t / (0.022 / ps)) * (1.0 - np.exp(-t / 0.0025))
+            gain = 0.16
         else:
-            shape = np.sin(math.pi * t / dur) ** 0.5
-        return hiss * shape * 0.32 * env
+            shape = np.sin(math.pi * t / dur) ** 0.65
+            gain = 0.14
+        return hiss * shape * gain * env
 
     if event_type == "btb_click":
-        # Crisp tactile 0.35 mm pitch BTB connector buckle snap (<=10 N click!)
-        decay_hi = np.exp(-t / (0.0045 / ps))
-        decay_lo = np.exp(-t / (0.011 / ps))
-        click = (
-            0.65 * np.sin(2.0 * math.pi * 3400.0 * ps * t) * decay_hi
-            + 0.45 * np.sin(2.0 * math.pi * 1650.0 * ps * t) * decay_lo
-            + 0.40 * _bandpass(rng.standard_normal(n), sr, 2400 * ps, 8500 * ps) * decay_hi
-        )
-        return click * 0.65 * env
+        # Crisp tactile 0.35 mm pitch BTB connector micro-snap (clean dry impulse)
+        decay_fast = np.exp(-t / (0.0025 / ps))
+        decay_body = np.exp(-t / (0.0065 / ps))
+        snap = _bandpass(rng.standard_normal(n), sr, 2000.0 * ps, 8000.0 * ps, order=2) * decay_fast * 0.90
+        body = _bandpass(rng.standard_normal(n), sr, 480.0 * ps, 1500.0 * ps, order=2) * decay_body * 0.42
+        return (snap + body) * 0.48 * env
 
     if event_type == "screwdriver_whir":
-        # Brushless micro-torque spindle ramp up -> steady high RPM -> crisp stop
-        ramp = np.minimum(1.0, t / (0.06 / ps)) * np.minimum(1.0, (dur - t) / (0.04 / ps))
-        f_inst = (920.0 + 1180.0 * ramp) * ps
-        phase = 2.0 * math.pi * np.cumsum(f_inst) / sr
-        whir = (
-            0.48 * np.sin(phase)
-            + 0.28 * np.sin(2.0 * phase)
-            + 0.14 * np.sin(4.0 * phase)
-            + 0.08 * _bandpass(rng.standard_normal(n), sr, 1800 * ps, 6000 * ps)
-        ) * ramp * 0.22
-        return whir * env
+        # Brushless micro-torque spindle: crisp mechanical planetary-gear texture (no tonal squeal)
+        ramp = np.minimum(1.0, t / (0.035 / ps)) * np.minimum(1.0, (dur - t) / (0.025 / ps))
+        gear_hi = _bandpass(rng.standard_normal(n), sr, 1400.0 * ps, 4600.0 * ps, order=2) * 0.34
+        gear_mid = _bandpass(rng.standard_normal(n), sr, 450.0 * ps, 1200.0 * ps, order=2) * 0.22
+        return (gear_hi + gear_mid) * ramp * 0.18 * env
 
     if event_type in ("torque_tick", "relay_tick", "feeder_click", "aoi_strobe_tick"):
-        # Crisp electromechanical solenoid/clutch tick
-        f_base = {"torque_tick": 4200.0, "relay_tick": 2100.0, "feeder_click": 2800.0, "aoi_strobe_tick": 5400.0}[event_type]
-        decay = np.exp(-t / (0.005 / ps))
-        sig = (0.55 * np.sin(2.0 * math.pi * f_base * ps * t) + 0.35 * _bandpass(rng.standard_normal(n), sr, 1500 * ps, 7000 * ps)) * decay * 0.38
-        return sig * env
+        # Dry electromechanical micro-solenoid / clutch click
+        decay = np.exp(-t / (0.0030 / ps))
+        lo = {"torque_tick": 2200.0, "relay_tick": 950.0, "feeder_click": 1400.0, "aoi_strobe_tick": 3200.0}[event_type]
+        click = _bandpass(rng.standard_normal(n), sr, lo * ps, min(11000.0, lo * 3.0 * ps), order=2) * decay
+        return click * 0.30 * env
 
     if event_type == "placement_tap":
-        # High-speed revolver nozzle rapid mechanical chatter (at real speed) -> deep thud in 8x slow-mo!
-        decay = np.exp(-t / (0.006 / ps))
-        thump = 0.55 * np.sin(2.0 * math.pi * 420.0 * ps * t) + 0.40 * np.sin(2.0 * math.pi * 1850.0 * ps * t)
-        air = 0.25 * _bandpass(rng.standard_normal(n), sr, 1400 * ps, 6500 * ps)
-        return (thump + air) * decay * 0.34 * env
+        # High-speed revolver nozzle rapid mechanical chatter (realistic dry pneumatic/ceramic tap)
+        decay_hi = np.exp(-t / (0.0035 / ps))
+        decay_lo = np.exp(-t / (0.010 / ps))
+        tap = _bandpass(rng.standard_normal(n), sr, 1100.0 * ps, 5800.0 * ps, order=2) * decay_hi * 0.65
+        thump = _lowpass(rng.standard_normal(n), sr, 240.0 * ps, order=2) * decay_lo * 0.45
+        return (tap + thump) * 0.30 * env
 
     if event_type == "squeegee_drag":
-        # Stainless blade gliding smoothly across perforated stencil & paste
-        white = rng.standard_normal(n)
-        scrape = _bandpass(white, sr, 420.0 * ps, 2200.0 * ps, order=2)
-        bell = np.sin(math.pi * t / dur) ** 0.45
-        motor = 0.18 * np.sin(2.0 * math.pi * 240.0 * ps * t)
-        return (scrape * 0.28 + motor) * bell * env
+        # Stainless doctor blade gliding smoothly across stencil & solder paste
+        scrape = _bandpass(rng.standard_normal(n), sr, 380.0 * ps, 1900.0 * ps, order=2)
+        bell = np.sin(math.pi * t / dur) ** 0.5
+        return scrape * 0.22 * bell * env
 
     if event_type == "spi_scan":
-        # Structured-light linear actuator glide + subtle piezo scan buzz
-        bell = np.sin(math.pi * t / dur)
-        sig = (0.35 * np.sin(2.0 * math.pi * 620.0 * ps * t) + 0.15 * np.sin(2.0 * math.pi * 1240.0 * ps * t)) * bell * 0.16
-        return sig * env
+        # Quiet precision linear actuator glide
+        bell = np.sin(math.pi * t / dur) ** 0.6
+        glide = _bandpass(rng.standard_normal(n), sr, 340.0 * ps, 1500.0 * ps, order=2) * 0.16
+        return glide * bell * env
 
     if event_type == "drawer_slide":
-        # Heavy precision ball-bearing linear rail slide
+        # Heavy precision ball-bearing drawer rail rolling shut
         bell = np.sin(math.pi * t / dur) ** 0.7
-        roll = _bandpass(rng.standard_normal(n), sr, 160.0 * ps, 1400.0 * ps, order=2) * 0.32
-        whine = 0.20 * np.sin(2.0 * math.pi * (280.0 + 180.0 * bell) * ps * t)
-        return (roll + whine) * bell * 0.30 * env
+        roll = _bandpass(rng.standard_normal(n), sr, 150.0 * ps, 1150.0 * ps, order=2) * 0.32
+        low = _lowpass(rng.standard_normal(n), sr, 180.0 * ps, order=2) * 0.24
+        return (roll + low) * bell * 0.26 * env
 
     if event_type in ("drawer_latch", "pneumatic_clamp"):
-        # Solid metallic latch / pneumatic cylinder end-stop thud + air puff
-        d_low = np.exp(-t / (0.025 / ps))
-        d_air = np.exp(-t / (0.06 / ps))
-        thud = 0.65 * np.sin(2.0 * math.pi * 135.0 * ps * t) * d_low
-        clack = 0.35 * np.sin(2.0 * math.pi * 920.0 * ps * t) * np.exp(-t / (0.008 / ps))
-        puff = 0.22 * _bandpass(rng.standard_normal(n), sr, 1600 * ps, 6500 * ps) * d_air
-        return (thud + clack + puff) * 0.45 * env
+        # Solid damped metallic latch / pneumatic cylinder end-stop
+        d_low = np.exp(-t / (0.018 / ps))
+        d_clack = np.exp(-t / (0.0045 / ps))
+        thud = _lowpass(rng.standard_normal(n), sr, 190.0 * ps, order=3) * d_low * 0.72
+        clack = _bandpass(rng.standard_normal(n), sr, 800.0 * ps, 3400.0 * ps, order=2) * d_clack * 0.45
+        puff = _bandpass(rng.standard_normal(n), sr, 2400.0 * ps, 7000.0 * ps, order=2) * np.exp(-t / (0.025 / ps)) * 0.10
+        return (thud + clack + puff) * 0.38 * env
 
     if event_type == "tester_beep":
-        # Clean automated pass indicator chirp
-        freq = float(meta.get("freq", 2000.0)) * ps
-        sig = 0.22 * np.sin(2.0 * math.pi * freq * t) * np.exp(-t / (0.045 / ps))
-        return sig * env
+        # Dry muted electromechanical relay confirmation tick (realistic RF/ICT rack, no arcade beep)
+        decay = np.exp(-t / (0.0045 / ps))
+        tick = _bandpass(rng.standard_normal(n), sr, 1500.0 * ps, 4200.0 * ps, order=2) * decay * 0.26
+        ping = 0.025 * np.sin(2.0 * math.pi * 1750.0 * ps * t) * np.exp(-t / (0.016 / ps))
+        return (tick + ping) * env
 
     if event_type in ("agv_hum", "reflow_blower", "conveyor_index"):
-        # Electric traction motor / thermal convection fan / conveyor belt motor
-        base_f = {"agv_hum": 310.0, "reflow_blower": 125.0, "conveyor_index": 210.0}[event_type] * ps
-        bell = np.sin(math.pi * t / dur) ** 0.5
-        tone = 0.25 * np.sin(2.0 * math.pi * base_f * t) + 0.12 * np.sin(2.0 * math.pi * 2.0 * base_f * t)
-        air = 0.20 * _bandpass(rng.standard_normal(n), sr, base_f * 0.7, base_f * 4.5, order=2)
-        return (tone + air) * bell * 0.20 * env
+        # Grounded low-frequency electric traction motor / oven convection blower / belt drive
+        base_f = {"agv_hum": 150.0, "reflow_blower": 105.0, "conveyor_index": 130.0}[event_type] * ps
+        bell = np.sin(math.pi * t / dur) ** 0.55
+        air = 0.28 * _bandpass(rng.standard_normal(n), sr, base_f * 0.55, base_f * 3.4, order=2)
+        low = 0.14 * _lowpass(rng.standard_normal(n), sr, base_f * 1.1, order=3)
+        return (air + low) * bell * 0.20 * env
 
     return np.zeros(n, dtype=np.float64)
